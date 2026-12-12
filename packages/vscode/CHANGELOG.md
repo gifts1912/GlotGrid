@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-12)
+
+- CLI, Studio, and the skill report the same score. Unused code keys warn without lowering it. "$10 off" is kept as written.
+
 ## 0.1.1 (2026-12-11)
 
 - New store title "i18n Missing Keys & Locale Sync · GlotGrid", with a description and search keywords picked by what people type in each store.
