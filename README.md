@@ -1,5 +1,7 @@
 # i18n Missing Keys & Locale Sync · GlotGrid
 
+[![zhiyuanvision-lang/GlotGrid MCP server](https://glama.ai/mcp/servers/zhiyuanvision-lang/GlotGrid/badges/score.svg)](https://glama.ai/mcp/servers/zhiyuanvision-lang/GlotGrid)
+
 > **Local-first i18n ally matrix, hardcoded UI string scanner & 6-gate locale sync for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity — audit 7 localization formats and sync missing keys in `<1,500`-token glossary-locked batches with zero cloud LLM cost.**
 
 ![GlotGrid Demo](assets/demo-glotgrid-en.gif)
@@ -102,5 +104,6 @@ Optional workspace configuration and lock metadata:
 ## Pricing & Privacy
 
 - 100% local processing; source code and locale bundles never leave your machine.
-- 7-day full free trial, then one-time Pro purchase (¥39.9 / $19.9, no subscription).
+- Try before you subscribe: the built-in example in the Studio runs without Pro and without signing in, so you see the full 6-gate audit, coverage heatmap, translation matrix and hard-coded string scan first. Checking your own project, preparing batches and applying translations need Pro.
+- Pro subscription: ¥3.9 / month in mainland China (WeChat Pay) or $19.9 / year elsewhere (card), renewing automatically. New subscribers get a 7-day free trial after signing in and subscribing (nothing is charged until day 7); cancel any time and keep access to the end of the paid period. Earlier one-time purchases remain valid forever.
 - Homepage: https://zhiyuanv.com/glotgrid.html · Issues: https://github.com/zhiyuanvision-lang/GlotGrid/issues

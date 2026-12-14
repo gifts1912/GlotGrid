@@ -9127,6 +9127,14 @@ function releaseEntitlement(origin, token) {
     signal: AbortSignal.timeout(5e3)
   });
 }
+function cancelSubscriptionRequest(origin, token) {
+  return fetch(origin + api("/billing/v1/subscription/cancel"), {
+    method: "POST",
+    headers: { authorization: "Bearer " + token },
+    redirect: "error",
+    signal: AbortSignal.timeout(15e3)
+  });
+}
 function telemetryRequest(origin, payload) {
   return fetch(origin + api("/billing/v1/telemetry"), {
     method: "POST",
@@ -9181,12 +9189,18 @@ function applyEntitlement(ctx, state) {
   const account = typeof state.account === "string" ? state.account.trim().slice(0, 64) : "";
   if (!connected && state.pending === true && ctx.current.connected)
     return;
+  const expiresAt = typeof state.expiresAt === "string" ? Date.parse(state.expiresAt) : NaN;
+  if (active && Number.isFinite(expiresAt))
+    ctx.subscription = { expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } };
+  else
+    delete ctx.subscription;
   update(ctx, active, connected, account);
 }
 function update(ctx, pro, connected = false, account, signInAgain = false) {
   const effectivePro = pro || Boolean(ctx.appleTx?.transactionId);
   const cleanAccount = (connected || signInAgain) && account ? account : void 0;
-  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain)
+  const subscription = pro ? ctx.subscription : void 0;
+  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain && ctx.current.expiresAt === subscription?.expiresAt && ctx.current.renews === subscription?.renews && Boolean(ctx.current.trial) === Boolean(subscription?.trial))
     return;
   ctx.current = {
     pro: effectivePro,
@@ -9194,6 +9208,7 @@ function update(ctx, pro, connected = false, account, signInAgain = false) {
     ...connected && { connected: true },
     ...cleanAccount && { account: cleanAccount },
     ...signInAgain && { signInAgain: true },
+    ...subscription && { expiresAt: subscription.expiresAt, renews: subscription.renews, ...subscription.trial && { trial: true } },
     ...ctx.lastSignIn && { lastSignIn: ctx.lastSignIn }
   };
   notify(ctx);
@@ -9715,7 +9730,7 @@ async function startTrial(ctx) {
     return;
   const trialUntil = trial.deadline;
   ctx.current = { ...ctx.current, trialUntil };
-  if (trial.startedNow)
+  if (trial.startedNow && trialUntil > Date.now())
     ctx.trialStartedNow = true;
   scheduleTrialExpiry(ctx, trialUntil);
 }
@@ -10016,6 +10031,35 @@ async function revokeApplePurchase(ctx, tx) {
   }
   update(ctx, false, Boolean(ctx.current.connected), ctx.current.account);
   return ctx.current;
+}
+async function cancelSubscription(ctx) {
+  await hydrateSession(ctx);
+  let origin;
+  let token;
+  try {
+    ({ origin, token } = JSON.parse(await ctx.storage.read() ?? "{}"));
+  } catch {
+  }
+  if (typeof token !== "string" || origin !== billingOrigin(ctx.kit, ctx.getOrigin()))
+    return { ok: false, reason: "signedOut" };
+  try {
+    const res = await cancelSubscriptionRequest(origin, token);
+    if (res.status === 401)
+      return { ok: false, reason: "signedOut" };
+    if (res.status === 404)
+      return { ok: false, reason: "none" };
+    if (!res.ok)
+      return { ok: false, reason: "unavailable" };
+    const answer = await res.json().catch(() => null);
+    const expiresAt = typeof answer?.expiresAt === "string" ? Date.parse(answer.expiresAt) : NaN;
+    if (!Number.isFinite(expiresAt))
+      return { ok: false, reason: "unavailable" };
+    ctx.subscription = { expiresAt, renews: false, ...ctx.subscription?.trial && { trial: true } };
+    update(ctx, ctx.current.pro, Boolean(ctx.current.connected), ctx.current.account, Boolean(ctx.current.signInAgain));
+    return { ok: true, value: ctx.current };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
 }
 async function deactivate(ctx) {
   await hydrateSession(ctx);
@@ -10847,6 +10891,7 @@ function createLicenseKit(config3) {
         syncApplePurchase: (tx) => syncApplePurchase(ctx, tx),
         revokeApplePurchase: (tx) => revokeApplePurchase(ctx, tx)
       },
+      cancelSubscription: () => cancelSubscription(ctx),
       deactivate: () => deactivate(ctx),
       trialStartedNow: () => ctx.trialStartedNow === true,
       onChange(listener) {
@@ -10891,7 +10936,7 @@ var FEEDBACK_ITEM_REPLY = /^feedback\/(fb_[0-9a-f]{24,32})\/messages$/;
 var FEEDBACK_CATEGORIES = /* @__PURE__ */ new Set(["bug", "feature", "billing", "ux", "other"]);
 var PROMO_EVENTS = /* @__PURE__ */ new Set(["shown", "clicked", "dismissed", "dismissed_app", "opted_out"]);
 var GET_PATHS = /* @__PURE__ */ new Set(["state", "events", "feedback", "feedback-thread"]);
-var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "track", "feedback", "feedback-reply", "review-open"]);
+var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "subscription-cancel", "track", "feedback", "feedback-reply", "review-open"]);
 var PROMO_PATHS = /* @__PURE__ */ new Set(["promo", "promo-event", "promo-off"]);
 var Refusal = class extends Error {
   status;
@@ -10912,6 +10957,7 @@ function stateFields(state) {
     ...typeof state.account === "string" && { account: state.account },
     ...typeof state.lastSignIn === "string" && { lastSignIn: state.lastSignIn },
     ...state.signInAgain === true && { signInAgain: true },
+    ...typeof state.expiresAt === "number" && Number.isFinite(state.expiresAt) && { expiresAt: state.expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } },
     ...state.reviewPrompt === true && { reviewPrompt: true },
     ...(opens > 0 || edits > 0) && { usage: { opens, edits } }
   };
@@ -11082,6 +11128,13 @@ data: ${JSON.stringify(shown)}
         const result = await license.signInByPhone(text2(body.phone), text2(body.code), ...locale);
         const answer = result.ok ? { ok: true, value: await present(result.value, binding, request) } : { ok: false, reason: result.reason };
         return { result: answer };
+      }
+      case "subscription-cancel": {
+        const license = service(binding);
+        if (typeof license.cancelSubscription !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported" });
+        const result = await license.cancelSubscription();
+        return { result: result.ok ? { ok: true, value: await present(result.value, binding, request) } : result };
       }
       case "signout": {
         const license = service(binding);
@@ -11257,6 +11310,59 @@ var import_node_fs11 = require("node:fs");
 var import_node_os5 = require("node:os");
 var import_node_path13 = require("node:path");
 
+// ../../packages/kit-node/dist/demo.js
+var import_node_crypto3 = require("node:crypto");
+function canonical(value) {
+  if (typeof value === "string")
+    return value.replace(/\r\n?/g, "\n");
+  if (Array.isArray(value))
+    return value.map((item) => item === void 0 ? null : canonical(item));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      const item = value[key];
+      if (item !== void 0)
+        out[key] = canonical(item);
+    }
+    return out;
+  }
+  return value;
+}
+function canonicalDemoJson(value) {
+  return JSON.stringify(canonical(value)) ?? "null";
+}
+function builtInDemos(demos, options = {}) {
+  const normalize = options.normalize ?? ((input2) => input2);
+  const digestOf = (input2) => (0, import_node_crypto3.createHash)("sha256").update(canonicalDemoJson(normalize(input2)), "utf8").digest();
+  const held = /* @__PURE__ */ new Map();
+  for (const [id, input2] of Object.entries(demos)) {
+    held.set(id, { json: JSON.stringify(input2), digest: digestOf(input2) });
+  }
+  const has = (id) => typeof id === "string" && held.has(id);
+  return {
+    ids: [...held.keys()],
+    has,
+    get(id) {
+      return has(id) ? JSON.parse(held.get(id).json) : void 0;
+    },
+    match(input2) {
+      if (input2 === void 0 || input2 === null)
+        return void 0;
+      let digest;
+      try {
+        digest = digestOf(input2);
+      } catch {
+        return void 0;
+      }
+      for (const [id, demo] of held) {
+        if ((0, import_node_crypto3.timingSafeEqual)(digest, demo.digest))
+          return id;
+      }
+      return void 0;
+    }
+  };
+}
+
 // src/product.ts
 var import_node_os6 = require("node:os");
 var import_node_path14 = require("node:path");
@@ -11264,7 +11370,7 @@ var import_node_path14 = require("node:path");
 // package.json
 var package_default = {
   name: "glotgrid",
-  version: "0.1.2",
+  version: "0.1.3",
   private: true,
   type: "module",
   description: "Local-first i18n ally matrix, hardcoded string scanner & 6-gate locale sync for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -11314,7 +11420,7 @@ var product_default = {
   homeDir: ".glotgrid",
   generated: "src/product.generated.ts",
   productId: "glotgrid-pro",
-  trialDays: 7
+  trialDays: 0
 };
 
 // src/product.generated.ts
@@ -11323,9 +11429,12 @@ var PRODUCT_CONFIG = {
   entitlement: "glotgrid.pro",
   appName: "GlotGrid",
   homeDir: ".glotgrid",
-  trialDays: 7
+  trialDays: 0,
+  billingPeriod: "month",
+  cardBillingPeriod: "year",
+  subscriptionTrialDays: 7
 };
-var PRICE = { zh: "\xA539.9", en: "$19.9", fen: 3990, cents: 1990 };
+var PRICE = { zh: "\xA53.9", en: "$19.9", fen: 390, cents: 1990 };
 
 // src/product.ts
 var config = PRODUCT_CONFIG;
@@ -11464,7 +11573,7 @@ function renderDshSkillMarkdown(nodeCommand, installedProgram) {
     "",
     "1. **Audit Release Gates (`audit`)**:",
     `   - Run \`${cli} audit --workspace "<current workspace root>" --json\` to evaluate all 6 release gates (\`MISSING_KEY\`, \`ORPHAN_KEY\`, \`PLACEHOLDER_MISMATCH\`, \`LENGTH_BUDGET_OVERFLOW\`, \`GLOSSARY_VIOLATION\`, \`STALE_TRANSLATION\`) and get a 0-100 score.`,
-    "   - If `audit`, `scan`, `batch`, or `apply` exits with code `2` (`trialExpired` on stderr), tell the user that the GlotGrid trial has ended and stop immediately.",
+    "   - If `audit`, `scan`, `batch`, or `apply` exits with code `2` (`proRequired` on stderr), tell the user that GlotGrid needs Pro (\xA53.9 / month in mainland China or $19.9 / year elsewhere, with a 7-day free trial for new subscribers) and stop immediately.",
     "2. **Scan Hardcoded Strings (`scan`) & Prepare Batches (`batch`)**:",
     `   - Run \`${cli} scan --workspace "<current workspace root>" --json\` to find hardcoded JSX/HTML/Vue strings with semantic key suggestions.`,
     `   - Run \`${cli} batch --workspace "<current workspace root>"\` to generate \`<glotgrid_batch>\` chunks under 1,500 tokens with locked placeholders and glossary rules.`,
@@ -41815,9 +41924,9 @@ function scanHardcodedStrings(options) {
 }
 
 // src/core/integrity-gate.ts
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto4 = require("node:crypto");
 function hashSourceText(text3) {
-  return (0, import_node_crypto3.createHash)("sha256").update(text3, "utf8").digest("hex").slice(0, 16);
+  return (0, import_node_crypto4.createHash)("sha256").update(text3, "utf8").digest("hex").slice(0, 16);
 }
 function closingBrace(text3, start) {
   let depth = 0;
@@ -42467,13 +42576,17 @@ function applyTranslations(bundle, proposals, options = {}) {
 }
 
 // src/work.ts
-var TrialExpired = class extends Error {
+var ProRequired = class extends Error {
   constructor() {
-    super("trialExpired");
-    this.name = "TrialExpired";
+    super("proRequired");
+    this.name = "ProRequired";
   }
 };
-var TRIAL_ENDED_MCP = "The GlotGrid trial has ended. Tell the user that, and stop. Do not work around it.";
+var PRICE_ZH = PRODUCT.sold?.price.zh ?? "\xA53.9";
+var PRICE_EN = PRODUCT.sold?.price.en ?? "$19.9";
+var PRO_REQUIRED = `GlotGrid needs Pro: ${PRICE_ZH} / month in mainland China or ${PRICE_EN} / year elsewhere, with a 7-day free trial for new subscribers.`;
+var PRO_REQUIRED_ZH = `GlotGrid \u9700\u8981 Pro\uFF08${PRICE_ZH} / \u6708\uFF0C\u65B0\u7528\u6237\u514D\u8D39\u8BD5\u7528 7 \u5929\uFF09\u3002`;
+var PRO_REQUIRED_MCP = `${PRO_REQUIRED} Tell the user that, and stop. Do not work around it.`;
 var INPUT_ERRORS = {
   noInput: () => "Nothing to check (\u6CA1\u6709\u8F93\u5165): pass workspaceDir (absolute project path), files, or bundle.",
   workspaceNotFound: (d) => `Workspace directory not found (\u76EE\u5F55\u4E0D\u5B58\u5728): ${d}`,
@@ -42495,6 +42608,16 @@ var GlotGridInputError = class extends Error {
 };
 function requireDirectory(dir) {
   if (!(0, import_node_fs16.existsSync)(dir) || !(0, import_node_fs16.statSync)(dir).isDirectory()) throw new GlotGridInputError("workspaceNotFound", dir);
+}
+function createDemo() {
+  return {
+    audit() {
+      const bundle = resolveBundle({ bundle: structuredClone(DEMO_BUNDLE.bundle) });
+      requireTargets(bundle, void 0);
+      return { bundle, report: runIntegrityAudit(bundle, {}) };
+    },
+    scanHardcoded: () => scanHardcodedStrings({ files: DEMO_BUNDLE.sourceFiles.map((file2) => ({ ...file2 })) })
+  };
 }
 function resolveBundle(input2) {
   try {
@@ -42574,7 +42697,7 @@ function knownValuesIn(workspaceDir) {
 }
 function createGlotGrid(account, host) {
   const ensure = async () => {
-    if (account && !await account.allowed()) throw new TrialExpired();
+    if (account && !await account.allowed()) throw new ProRequired();
   };
   const track2 = (event, value = 1) => {
     try {
@@ -42584,6 +42707,7 @@ function createGlotGrid(account, host) {
   };
   return {
     ensure,
+    demo: createDemo(),
     async audit(request = {}) {
       await ensure();
       const bundle = resolveBundle(request);
@@ -42656,7 +42780,7 @@ function baseLine(baseLocale, source) {
 function refused() {
   return {
     isError: true,
-    content: [{ type: "text", text: TRIAL_ENDED_MCP }]
+    content: [{ type: "text", text: PRO_REQUIRED_MCP }]
   };
 }
 function createMcpServer(options = {}) {
@@ -42695,7 +42819,7 @@ ${JSON.stringify(report)}` }],
           }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         throw error62;
       }
     }
@@ -42720,7 +42844,7 @@ ${JSON.stringify(report)}` }],
           structuredContent: { ...report }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         throw error62;
       }
     }
@@ -42755,7 +42879,7 @@ ${firstBrief}` : summaryText }],
           structuredContent: { ...batch }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         throw error62;
       }
     }
@@ -42794,7 +42918,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         throw error62;
       }
     }
@@ -42832,6 +42956,7 @@ var PAGE_FILES = {
 };
 var LOOPBACK_HOST2 = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]+)?$/;
 var MAX_BODY_BYTES = 8 * 1024 * 1024;
+var DEMOS = builtInDemos({ sample: DEMO_BUNDLE });
 function sendJson(res, status, body) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
@@ -42899,13 +43024,19 @@ async function gate(service, req, res) {
     await service.ensure();
     return true;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
+    if (error62 instanceof ProRequired) {
       req.resume();
-      sendJson(res, 402, { error: "trialExpired" });
+      sendJson(res, 402, { error: "proRequired" });
       return false;
     }
     throw error62;
   }
+}
+function demoRequest(body, res) {
+  if (body.demo === void 0) return void 0;
+  if (DEMOS.has(body.demo)) return "demo";
+  sendJson(res, 400, { error: "unknownDemo" });
+  return "refused";
 }
 async function startServer(options) {
   const product = options.product ?? PRODUCT;
@@ -42946,8 +43077,11 @@ async function startServer(options) {
         if (!fromOwnPage(req, write)) return sendJson(res, 403, { error: "forbidden" });
         if (path === "/api/app" && req.method === "GET") return sendJson(res, 200, appInfo());
         if (path === "/api/audit" && req.method === "POST") {
-          if (!await gate(service, req, res)) return;
           const body = await readJson(req);
+          const demo = body ? demoRequest(body, res) : void 0;
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, service.demo.audit());
+          if (!await gate(service, req, res)) return;
           if (!body) return sendJson(res, 400, { error: "invalid json" });
           const result = await service.audit({
             ...localeInput(body, fallbackWorkspace),
@@ -42957,8 +43091,11 @@ async function startServer(options) {
           return sendJson(res, 200, result);
         }
         if (path === "/api/scan-hardcoded" && req.method === "POST") {
-          if (!await gate(service, req, res)) return;
           const body = await readJson(req);
+          const demo = body ? demoRequest(body, res) : void 0;
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, service.demo.scanHardcoded());
+          if (!await gate(service, req, res)) return;
           if (!body) return sendJson(res, 400, { error: "invalid json" });
           const workspaceDir = typeof body.workspaceDir === "string" && body.workspaceDir.trim() ? body.workspaceDir.trim() : fallbackWorkspace || void 0;
           const files = Array.isArray(body.files) ? body.files.filter(
@@ -43257,8 +43394,10 @@ async function runCli(argv = process.argv.slice(2)) {
 ${HELP}`);
     return 2;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
-      process.stderr.write("trialExpired\n");
+    if (error62 instanceof ProRequired) {
+      process.stderr.write(`proRequired
+${PRO_REQUIRED} Run \`${PRODUCT.slug} serve --open\` to sign in or subscribe.
+`);
       return 2;
     }
     throw error62;
