@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "maintainers": [
-    "zhiyuanvision-lang"
+    "gifts1912"
   ],
   "name": "glotgrid-mcp",
   "description": "Local-first i18n ally matrix, hardcoded UI string scanner & 6-gate locale sync for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity. Audits JSON, YAML, ARB, XCStrings & Android strings.xml in <1,500-token glossary-locked batches with zero cloud LLM cost."

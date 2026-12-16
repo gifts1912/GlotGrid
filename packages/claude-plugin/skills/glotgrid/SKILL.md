@@ -22,4 +22,4 @@ When translating missing or stale keys, structure work into compact `<glotgrid_b
 
 ## Documentation & Studio UI
 
-Full documentation, multi-format CLI/IDE integrations, and interactive Localization Studio: https://zhiyuanv.com/glotgrid.html and https://github.com/zhiyuanvision-lang/GlotGrid.
+Full documentation, multi-format CLI/IDE integrations, and interactive Localization Studio: https://zhiyuanv.com/glotgrid.html and https://github.com/gifts1912/GlotGrid.

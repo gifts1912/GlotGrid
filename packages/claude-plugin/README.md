@@ -4,4 +4,4 @@ Local-first i18n ally matrix, hardcoded UI string scanner & 6-gate locale sync f
 
 ## Documentation & Host Integrations
 
-This directory package provides the declarative GlotGrid agent skill. For full documentation, visual Studio workflows, and IDE integrations, visit https://zhiyuanv.com/glotgrid.html and https://github.com/zhiyuanvision-lang/GlotGrid.
+This directory package provides the declarative GlotGrid agent skill. For full documentation, visual Studio workflows, and IDE integrations, visit https://zhiyuanv.com/glotgrid.html and https://github.com/gifts1912/GlotGrid.
