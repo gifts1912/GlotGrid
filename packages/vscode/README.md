@@ -25,5 +25,5 @@
 ## Privacy & Pricing
 
 - 100% local processing; source files and locale bundles never leave your machine.
-- Pro subscription: ¥3.9 / month in mainland China (WeChat Pay) or $19.9 / year elsewhere (card), renewing automatically. New subscribers get a 7-day free trial after signing in and subscribing (nothing is charged until day 7); cancel any time and keep access to the end of the paid period. Earlier one-time purchases remain valid forever.
+- Free for your first 5 projects, without sign-in. After that Pro is a one-time purchase: ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), both with a 7-day full refund.
 - Homepage: https://zhiyuanv.com/glotgrid.html · Privacy: https://zhiyuanv.com/software.html#glotgrid-privacy

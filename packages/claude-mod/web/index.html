@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlotGrid</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header id="bar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <strong id="app-name">GlotGrid</strong>
+      <span id="app-version"></span>
+      <span id="score-badge" class="badge badge-muted" hidden></span>
+    </div>
+    <div id="account-slot"></div>
+  </header>
+
+  <main id="content">
+    <section class="card toolbar-card">
+      <div class="toolbar-row">
+        <label for="workspace-input" data-text="workspaceLabel"></label>
+        <input id="workspace-input" type="text" data-placeholder="workspacePlaceholder" />
+        <button id="btn-audit" type="button" class="btn btn-primary" data-text="auditBtn"></button>
+        <button id="btn-scan" type="button" class="btn btn-secondary" data-text="scanBtn"></button>
+        <button id="try-example" type="button" class="btn btn-secondary" data-text="tryExample"></button>
+      </div>
+      <div id="drop-zone" class="toolbar-row">
+        <label for="file-input" data-text="filesLabel"></label>
+        <input id="file-input" type="file" multiple accept=".json,.yml,.yaml,.arb,.xcstrings,.xml" />
+        <span id="file-list" class="muted"></span>
+        <button id="clear-files" type="button" class="btn btn-secondary" data-text="clearFiles" hidden></button>
+      </div>
+      <div class="rules-row">
+        <label><span data-text="glossaryLabel"></span>
+          <textarea id="glossary-input" rows="2" data-placeholder="glossaryPlaceholder"></textarea></label>
+        <label><span data-text="budgetsLabel"></span>
+          <textarea id="budgets-input" rows="2" data-placeholder="budgetsPlaceholder"></textarea></label>
+      </div>
+      <div class="toolbar-meta">
+        <span id="status-line" class="muted" data-text="idleHint"></span>
+      </div>
+      <div id="demo-note"></div>
+    </section>
+
+    <section id="heatmap-section" class="card" hidden>
+      <div class="card-head">
+        <h2 data-text="heatmapHeading"></h2>
+        <span id="locale-summary" class="muted"></span>
+      </div>
+      <div id="coverage-heatmap" class="heatmap-grid"></div>
+    </section>
+
+    <section id="gates-section" class="card" hidden>
+      <div class="card-head">
+        <h2 id="gates-heading" data-text="gatesHeading"></h2>
+        <div class="gate-actions">
+          <button id="copy-agent-brief" type="button" class="btn btn-secondary" data-text="copyBatchBtn"></button>
+          <button id="btn-apply" type="button" class="btn btn-primary" data-text="applyBtn"></button>
+        </div>
+      </div>
+      <div id="gate-filters" class="filter-pills" role="group"></div>
+      <div id="findings-list" class="findings-list" tabindex="0" role="region" aria-labelledby="gates-heading"></div>
+      <div id="batch-box" class="batch-box" hidden>
+        <div class="batch-head">
+          <span id="batch-meta" class="muted"></span>
+          <select id="batch-chunk" hidden></select>
+          <button id="batch-copy" type="button" class="btn btn-secondary" data-text="batchCopy"></button>
+          <button id="batch-download" type="button" class="btn btn-secondary" data-text="batchDownload"></button>
+        </div>
+        <textarea id="batch-output" rows="6" readonly aria-labelledby="gates-heading batch-meta"></textarea>
+      </div>
+    </section>
+
+    <section id="matrix-section" class="card" hidden>
+      <div class="card-head">
+        <h2 data-text="matrixHeading"></h2>
+        <input id="matrix-search" type="search" class="search-input" data-placeholder="searchPlaceholder" />
+      </div>
+      <div class="table-wrap">
+        <table id="matrix-table" class="matrix-table">
+          <thead id="matrix-head"></thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hardcoded-section" class="card" hidden>
+      <div class="card-head">
+        <h2 data-text="hardcodedHeading"></h2>
+        <span id="hardcoded-count" class="badge badge-outline">0</span>
+      </div>
+      <div class="table-wrap">
+        <table id="hardcoded-table" class="matrix-table">
+          <thead>
+            <tr>
+              <th data-text="colFile"></th>
+              <th data-text="colKind"></th>
+              <th data-text="colText"></th>
+              <th data-text="colSuggestedKey"></th>
+            </tr>
+          </thead>
+          <tbody id="hardcoded-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="promo-slot"></div>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
