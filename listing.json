@@ -6,6 +6,7 @@
   "displayNameMiniZh": "漏翻检查·GlotGrid",
   "description": "i18n missing keys and locale sync: find missing translations, broken placeholders and hardcoded strings in JSON, YAML, Flutter ARB, .xcstrings and strings.xml, then let your AI agent translate gaps in batches. Local, in VS Code and Cursor.",
   "descriptionZh": "国际化漏翻检查与硬编码扫描：在本机检查 i18n 多语言语言包的漏翻、占位符和复数错误，扫描 React、Vue 代码里的硬编码中英文，支持 JSON、YAML、ARB 等 7 种格式，按术语表分批交给 AI 补翻。",
+  "githubDescription": "i18n missing keys & hardcoded strings plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 国际化漏翻检查与硬编码扫描插件：check JSON, YAML, Flutter ARB, .xcstrings and strings.xml, then let your agent translate the gaps. Runs locally.",
   "capabilities": [
     "Parse and edit JSON, YAML, Flutter ARB, Apple .xcstrings, and Android strings.xml side by side in a visual multi-locale matrix",
     "Enforce 6 pre-release gates: missing keys, placeholder parity, ICU plural branches, UI length budgets, empty values, and glossary locks",

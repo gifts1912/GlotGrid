@@ -4,7 +4,7 @@
     {
       "name": "glotgrid",
       "source": "./packages/claude-plugin",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "description": "i18n missing keys and locale sync: find missing translations, broken placeholders and hardcoded strings in JSON, YAML, Flutter ARB, .xcstrings and strings.xml, then let your AI agent translate gaps in batches. Local, in VS Code and Cursor.",
       "keywords": [
         "i18n missing keys",
