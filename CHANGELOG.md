@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.1.8 (2026-12-20)
+
+- Locale files are now read and written by established parsers instead of text matching. YAML lists, anchors and Rails-style files with an `en:` root, Android `<plurals>`, `<string-array>` and CDATA, and Apple plural variations are understood; a write changes only the values you changed.
+- Fixed: an Android `<string>` inside an XML comment was read as a real entry, and a write went into the comment instead of the real entry.
+- Plurals are checked per language: Chinese is no longer told it lacks `item_one`, and Russian is told when `few` or `many` is missing.
+- i18next namespaces (`locales/en/common.json` next to `cart.json`) no longer overwrite each other's keys.
+- The hard-coded text scan parses the source: comments, generics and `<Trans>` are no longer reported; strings inside `{...}`, template literals, `toast()` calls and CJK literals now are. Vue `:placeholder="'…'"` and interpolations are read by Vue's own compiler.
+- New: keys the code uses that no locale file defines are listed (the app would show the raw key), and translations identical to the source are flagged as copied.
+- Stale translations are tracked per language.
+- The Studio panel fits narrow side panels, says findings in the interface language, and shows the plural forms each language needs in the matrix.
+
 ## 0.1.7 (2026-12-17)
 
 - Fixed: in VS Code, links in the panel (the website, buying, other tools) did nothing. They now open in your browser after VS Code asks once.
