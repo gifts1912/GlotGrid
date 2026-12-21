@@ -3,7 +3,7 @@
   "name": "com.zhiyuanv/glotgrid",
   "title": "i18n Missing Keys & Locale Sync · GlotGrid",
   "description": "i18n missing keys and locale sync: missing translations, hardcoded strings, 7 locale formats.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "websiteUrl": "https://zhiyuanv.com/glotgrid.html",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "glotgrid-mcp",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "transport": {
         "type": "stdio"
       },
