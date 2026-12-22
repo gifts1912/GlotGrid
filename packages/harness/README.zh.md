@@ -5,6 +5,6 @@
 - 支持 JSON、YAML、VS Code `package.nls*.json`、DSH `locale/*.json`、Flutter `.arb`、Apple `.xcstrings` 与 Android `strings.xml`
 - 6 项发布门禁（缺漏、孤儿、占位符破坏、长度预算超限、术语锁违规、原文指纹过期），输出 0–100 分质量评分
 - `<1,500` Token 术语锁定批量翻译与占位符校验回写
-- 前 5 次免费，无需登录；用完后 Pro 为国内 ¥19.9 终身买断，海外 $5 终身买断（7 天无理由全额退款）
+- 体检、硬编码扫描、生成翻译批次不限次，每个项目免费写回 20 条译文，无需登录；写回更多需要 Pro：国内 ¥19.9 终身买断，海外 $5 终身买断（7 天无理由全额退款）
 
 官网：https://zhiyuanv.com/glotgrid.html

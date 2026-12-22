@@ -22,20 +22,26 @@ function attributedUrl(item) {
 
 // ../../packages/kit-core/dist/products.generated.js
 var GENERATED_PRODUCTS = [
+  { id: "aigccheck", name: "AigcCheck", homeDir: ".aigccheck" },
   { id: "archlens", name: "ArchLens", homeDir: ".archlens" },
   { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
   { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
   { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
+  { id: "copyreg", name: "CopyReg", homeDir: ".copyreg" },
   { id: "cvtailor", name: "CVTailor", homeDir: ".cvtailor" },
+  { id: "defensedeck", name: "DefenseDeck", homeDir: ".defensedeck" },
   { id: "domcraft", name: "DomCraft", homeDir: ".domcraft" },
+  { id: "dubquill", name: "DubQuill", homeDir: ".dubquill" },
   { id: "exampress", name: "ExamPress", homeDir: ".exampress" },
   { id: "glotgrid", name: "GlotGrid", homeDir: ".glotgrid" },
   { id: "gradenote", name: "GradeNote", homeDir: ".gradenote" },
   { id: "inkmap", name: "Inkmap", homeDir: ".inkmap" },
   { id: "invosift", name: "InvoSift", homeDir: ".invosift" },
   { id: "keepfix", name: "KeepFix", homeDir: ".keepfix" },
+  { id: "livegloss", name: "LiveGloss", homeDir: ".livegloss" },
   { id: "noterecall", name: "NoteHandoff", homeDir: ".noterecall" },
   { id: "pactpulse", name: "PactPulse", homeDir: ".pactpulse" },
+  { id: "paperplot", name: "PaperPlot", homeDir: ".paperplot" },
   { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
   { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
   { id: "planvas", name: "Planvas", homeDir: ".planvas" },
@@ -45,6 +51,7 @@ var GENERATED_PRODUCTS = [
   { id: "scorelens", name: "ScoreLens", homeDir: ".scorelens" },
   { id: "sheetforge", name: "SheetForge", homeDir: ".sheetforge" },
   { id: "shipshield", name: "ShipShield", homeDir: ".shipshield" },
+  { id: "subquill", name: "SubQuill", homeDir: ".subquill" },
   { id: "thesisfit", name: "ThesisFit", homeDir: ".thesisfit" },
   { id: "tokenlid", name: "TokenLid", homeDir: ".tokenlid" },
   { id: "undovault", name: "UndoVault", homeDir: ".undovault" },
@@ -55,6 +62,35 @@ var GENERATED_PRODUCTS = [
 
 // ../../packages/kit-core/dist/products.js
 var YUNFAN_PRODUCTS = GENERATED_PRODUCTS;
+
+// ../../packages/kit-core/dist/pii.js
+var GAP = "\\s?(?:\u53F7\u7801|\u53F7|No\\.?|Number)?\\s*[:(\\[]?\\s*";
+var label = (words, value) => new RegExp(`(?<=(?:${words})${GAP})${value}`, "gi");
+var SEP = "[-\\s./\xB7_]{0,2}";
+var PLACE = "(?:(?!\u8D1F\u8D23|\u4F4D\u4E8E|\u53C2\u4E0E|\u7BA1\u7406|\u7B79\u5907|\u8FD0\u8425|\u5B8C\u6210)[\\u4E00-\\u9FFF]){2,20}";
+var ROOM = "(?:\\s?[\\u4E00-\\u9FFF]{2,8}(?=\\s?[\\dA-Za-z]{1,4}\\s?(?:\u5EA7|\u680B|\u5E62|\u53F7\u697C)))?(?:\\s?[\\dA-Za-z\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341-]{1,6}\\s?(?:\u53F7\u697C|\u697C|\u5C42|\u5355\u5143|\u5E62|\u680B|\u5EA7|\u5BA4|\u53F7)?){0,4}";
+var RULES = [
+  ["\u8EAB\u4EFD\u8BC1", /(?<![0-9A-Za-z])[1-9]\d{5}[ -]?(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[ -]?\d{3}[\dXx](?![0-9A-Za-z])/g],
+  ["\u8EAB\u4EFD\u8BC1", label("\u8EAB\u4EFD\u8BC1\u4EF6?|\u516C\u6C11\u8EAB\u4EFD|\u8BC1\u4EF6|ID ?Card", "[1-9]\\d{14}(?:\\d{2}[\\dXx])?(?![0-9A-Za-z])")],
+  ["\u62A4\u7167", label("\u62A4\u7167|\u901A\u884C\u8BC1|Passport", "[A-Z]{1,2}\\d{7,8}(?![0-9A-Za-z])")],
+  ["\u8EAB\u4EFD\u8BC1", label("\u519B\u5B98\u8BC1|\u58EB\u5175\u8BC1|\u8B66\u5B98\u8BC1", "[\\u4E00-\\u9FFF]{0,3}\u5B57?\u7B2C?\\d{6,10}\u53F7?(?!\\d)")],
+  ["\u8D26\u53F7", label("\u8D26\u53F7|\u5E10\u53F7|\u8D26\u6237|\u5E10\u6237|\u5361\u53F7|\u94F6\u884C\u5361|Account", "\\d(?:[ -]?\\d){9,24}(?!\\d)")],
+  ["\u8D26\u53F7", /(?<![\d.])(?:62|4\d|5[1-5])\d{2}([ -])\d{4}\1\d{4}\1\d{4}(?:\1\d{1,3})?(?!\d)/g],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+\s?(?:@|\(at\)|\[at\]) ?(?:\n ?)?[A-Za-z0-9-]+(?: ?(?:[.\u3002]|\(dot\)|\[dot\]) ?[A-Za-z0-9-]+)*(?:[.\u3002]| ?(?:\(dot\)|\[dot\]) ?)[A-Za-z]{2,}/gi],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+ at [A-Za-z0-9-]+(?: dot [A-Za-z0-9-]+)* dot (?:com|net|org|edu|gov|cn|io|me|co|info|hk|tw|uk|de|jp|sg)(?![A-Za-z])/gi],
+  ["\u90AE\u7BB1", label("\u90AE\u7BB1|\u90AE\u4EF6|E-?mail", "[A-Za-z0-9._%+-]+(?: [A-Za-z0-9._%+-]+)* ?@ ?[A-Za-z0-9-]+(?: ?\\. ?[A-Za-z0-9-]+)+")],
+  ["\u624B\u673A", new RegExp(`(?<![\\d.])(?:\\(?\\+?(?:00)?86\\)?${SEP})?1[3-9]\\d(?:${SEP}\\d{4}${SEP}\\d{4}|${SEP}\\d{3}${SEP}\\d{5}|(?:[-\\s./_]\\d{2}){4})(?!\\d|\\.\\d)`, "g")],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z]|[0-9A-Za-z][-_/]|\d,)\(?0\d{2,3}\)?[-\s]?\d{3,4}[-\s]?\d{4}(?:\s*(?:转|分机|ext\.?|-)\s*\d{1,6})?(?!\d)/gi],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z])\([2-9]\d{2}\)[ -]?\d{3}[ -.]\d{4}(?!\d)/g],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z+:.])\+\(?[1-9][\d\s().-]{6,16}\d(?!\d)/g],
+  ["\u5FAE\u4FE1", label("\u5FAE\u4FE1|WeChat|VX", "(?=[A-Za-z0-9_-]*[0-9_])[A-Za-z][A-Za-z0-9_-]{5,19}(?![A-Za-z0-9_-])")],
+  ["\u5FAE\u4FE1", /(?<=(?:微\s?信\s?号?|WeChat|VX|(?<![A-Za-z])wx)\s*[:(]\s*)[A-Za-z0-9_-]{5,20}(?![A-Za-z0-9_-])/gi],
+  ["QQ", label("(?<![A-Za-z])QQ", "[1-9]\\d{4,11}(?!\\d)")],
+  ["\u4F4F\u5740", /(?<=(?:家庭住址|现住址|现居住地|居住地址|通讯地址|联系地址|收件地址|住址|(?<![\u4E00-\u9FFF])地址|(?<![A-Za-z] ?)Address)\s*:\s*)(?!https?:|www\.|[^|;\n]*@)[^|;\n]{4,60}?(?=\s*(?:[|;\n]|\s{2,}|$|(?:电话|手机|邮箱|邮编|E-?mail|Phone|Tel)))/gi],
+  ["\u4F4F\u5740", new RegExp(`${PLACE}(?:\u8DEF|\u8857|\u9053|\u5DF7|\u5F04|\u80E1\u540C|\u5C0F\u533A|\u82D1|\u82B1\u56ED|\u6751|\u5BB6\u56ED|\u516C\u5BD3|\u65B0\u6751)\\s?\\d{1,5}\\s?(?:\u53F7\u697C|\u53F7|\u5F04|\u5E62|\u680B)(?!\u95E8?\u5E97|\u4ED3|\u7EBF|\u673A|\u697C\u5C42|\u9879\u76EE)${ROOM}`, "g")],
+  ["\u4F4F\u5740", /(?<![0-9A-Za-z])\d{1,5} (?:[NSEW]\.? )?[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2} (?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?(?:,? (?:Apt|Suite|Unit|#)\.? ?\w{1,6})?(?:, [A-Z][A-Za-z ]{1,25}, [A-Z]{2} \d{5})?/g],
+  ["\u4F4F\u5740", /(?<![A-Za-z])P\.? ?O\.? Box \d{1,6}/gi]
+];
 
 // ../../packages/kit-core/dist/index.js
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -964,11 +1000,28 @@ function createPhoneSignIn({ t, applyI18n, locale }, api, onSignedIn, magicLinkM
       state: reason === "notPro" ? "info" : "error"
     };
   }
+  function isValidEmailAddress(email) {
+    const at = email.indexOf("@");
+    if (email.length > 254 || at < 1 || at > 64 || email.indexOf("@", at + 1) !== -1 || /[\s"]/.test(email)) {
+      return false;
+    }
+    const local = email.slice(0, at);
+    if (local.startsWith(".") || local.endsWith(".") || local.includes(".."))
+      return false;
+    const domain = email.slice(at + 1);
+    if (domain.length < 4 || domain.length > 253)
+      return false;
+    const labels = domain.split(".");
+    if (labels.length < 2 || !labels.every((l) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l)))
+      return false;
+    const tld = labels[labels.length - 1];
+    return /^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])$/.test(tld);
+  }
   function normalizedPhone(silent = false) {
     const raw = phone.value.normalize("NFKC").trim();
     if (raw.includes("@")) {
       const email = raw.toLowerCase();
-      if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      if (isValidEmailAddress(email))
         return email;
       if (!silent) {
         failure("invalid", false);
@@ -1253,9 +1306,14 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
   const cardForm = view.querySelector("#card-pay-form");
   const cardLoading = view.querySelector("#card-pay-loading");
   const expiresEl = view.querySelector("#wechat-pay-expires");
+  const productLabelEl = view.querySelector('[data-i18n="wechatPayProduct"]');
+  const noteEl = view.querySelector(".wechat-pay-note");
+  const expiredLabelEl = view.querySelector('[data-i18n="wechatPayExpired"]');
+  const switchBtn = view.querySelector("#wechat-pay-switch");
   const signInLinkBtn = view.querySelector("#wechat-pay-sign-in");
   const closeBtn = view.querySelector("#close-wechat-pay");
   let current;
+  let payLocale;
   let trigger;
   let pollTimer = 0;
   let expiryTimer = 0;
@@ -1342,30 +1400,51 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
     if (!current)
       return;
     const isCard = current.mode === "card";
+    const activeLoc = isCard ? "en" : "zh";
+    const tPay = (key, vars) => ui.tLocale && locale() !== activeLoc ? ui.tLocale(activeLoc, key, vars) : t(key, vars);
     view.dataset.mode = isCard ? "card" : "qr";
-    titleEl.textContent = t(isCard ? "cardPayTitle" : "wechatPayTitle");
-    subEl.textContent = t(isCard ? "cardPaySub" : "wechatPaySub");
+    titleEl.textContent = tPay(isCard ? "cardPayTitle" : "wechatPayTitle");
+    subEl.textContent = tPay(isCard ? "cardPaySub" : "wechatPaySub");
+    if (productLabelEl)
+      productLabelEl.textContent = tPay("wechatPayProduct");
+    if (noteEl)
+      noteEl.textContent = tPay("wechatPayNote");
+    if (expiredLabelEl)
+      expiredLabelEl.textContent = tPay("wechatPayExpired");
+    refreshBtn.textContent = tPay("wechatPayRefresh");
     const account = getAccount();
     accountEl.hidden = !account;
     if (account)
-      accountEl.textContent = t("wechatPayAccount", { account });
+      accountEl.textContent = tPay("wechatPayAccount", { account });
     if (signInLinkBtn) {
       signInLinkBtn.hidden = isCard || Boolean(account) || !onSwitchToSignIn;
-      signInLinkBtn.textContent = t("wechatPayExistingSignIn");
+      signInLinkBtn.textContent = tPay("wechatPayExistingSignIn");
+    }
+    if (switchBtn) {
+      const canWechat = Boolean(ui.hasDomesticWechat?.());
+      const canCard = ui.cardAmountCents > 0;
+      const offerSwitch = isCard ? canWechat : canCard;
+      switchBtn.hidden = !offerSwitch;
+      switchBtn.disabled = refreshing;
+      if (offerSwitch) {
+        const targetPrice = isCard ? ui.tLocale ? ui.tLocale("zh", "proPriceTag") : "" : ui.tLocale ? ui.tLocale("en", "proPriceTag") : formatUsd(ui.cardAmountCents, "en-US");
+        switchBtn.textContent = t(isCard ? "wechatPaySwitchToQr" : "wechatPaySwitchToCard", { price: targetPrice });
+      }
     }
     if (current.mode === "card") {
-      amountEl.textContent = formatUsd(current.amountCents ?? ui.cardAmountCents, dateTag());
+      const cardTag = locale() === "zh" ? "en-US" : dateTag();
+      amountEl.textContent = formatUsd(current.amountCents ?? ui.cardAmountCents, cardTag);
       qrStage.hidden = true;
       cardStage.hidden = false;
       view.dataset.step = cardStep;
       cardLoading.hidden = cardStep !== "loading";
-      cardLoading.textContent = t("cardPayLoading");
+      cardLoading.textContent = tPay("cardPayLoading");
       const main = cardStep === "browser" || cardStep === "bank";
       cardBtn.className = main ? "buy" : "link-btn card-pay-link";
       cardBtn.hidden = cardStep === "paid";
-      cardBtn.textContent = t(cardStep === "bank" ? "cardPayBank" : main ? "cardPayBtn" : "cardPayBrowser");
+      cardBtn.textContent = tPay(cardStep === "bank" ? "cardPayBank" : main ? "cardPayBtn" : "cardPayBrowser");
       cardForm.hidden = cardStep === "bank" || cardStep === "paid";
-      expiresEl.textContent = t(cardStep === "paid" ? "cardPayConfirming" : cardStep === "bank" ? "cardPayBankWaiting" : "cardPayWaiting");
+      expiresEl.textContent = tPay(cardStep === "paid" ? "cardPayConfirming" : cardStep === "bank" ? "cardPayBankWaiting" : "cardPayWaiting");
       return;
     }
     amountEl.textContent = formatRmb(current.amountFen);
@@ -1378,15 +1457,15 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
     expiredBox.hidden = !isExpired2;
     refreshBtn.disabled = refreshing;
     if (isExpired2) {
-      expiresEl.textContent = t("wechatPayExpired");
+      expiresEl.textContent = tPay("wechatPayExpired");
     } else if (Number.isFinite(expiryMs)) {
-      const time = new Intl.DateTimeFormat(dateTag(), {
+      const time = new Intl.DateTimeFormat(locale() === "zh" ? dateTag() : "zh-CN", {
         hour: "2-digit",
         minute: "2-digit"
       }).format(expiryMs);
-      expiresEl.textContent = t("wechatPayWaiting", { time });
+      expiresEl.textContent = tPay("wechatPayWaiting", { time });
     } else {
-      expiresEl.textContent = t("wechatPayWaitingSimple");
+      expiresEl.textContent = tPay("wechatPayWaitingSimple");
     }
   }
   function isExpired(data) {
@@ -1426,7 +1505,7 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
           return;
         }
         if (current.mode !== "card" && !isExpired(current)) {
-          const res = await orderPro();
+          const res = await orderPro(payLocale);
           if (id !== session || !view.isConnected)
             return;
           if (res.status === "active") {
@@ -1434,7 +1513,7 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
             onPaid(res.state);
             return;
           }
-          if (res.status === "qr" && locale() === "zh") {
+          if (res.status === "qr" && (payLocale === "zh" || locale() === "zh")) {
             current = { mode: "qr", ...res };
             render();
           }
@@ -1463,6 +1542,7 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
     onParkedExpired = void 0;
     pressedAt = 0;
     current = void 0;
+    payLocale = void 0;
     refreshing = false;
     if (restoreFocus && trigger?.getClientRects().length)
       trigger.focus();
@@ -1475,7 +1555,7 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
     refreshing = true;
     render();
     try {
-      const res = await orderPro();
+      const res = await orderPro(payLocale);
       if (id !== session || !view.isConnected)
         return;
       if (res.status === "active") {
@@ -1483,11 +1563,12 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
         onPaid(res.state);
         return;
       }
-      if (res.status === "qr" && locale() === "zh")
+      if (res.status === "qr" && (payLocale === "zh" || locale() === "zh"))
         current = { mode: "qr", ...res };
       else if (res.status === "needsPhone" || res.status === "redirect") {
+        const override = payLocale;
         close();
-        startBuy?.();
+        startBuy?.(override);
         return;
       }
     } catch {
@@ -1502,6 +1583,50 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
   cardBtn.addEventListener("click", () => {
     if (current?.mode === "card")
       openCardUrl(cardStep === "bank" ? bankUrl : current.url);
+  });
+  switchBtn?.addEventListener("click", async () => {
+    if (refreshing || !current)
+      return;
+    const targetLocale = current.mode === "card" ? "zh" : "en";
+    const id = ++session;
+    refreshing = true;
+    render();
+    try {
+      const res = await orderPro(targetLocale);
+      if (id !== session || !view.isConnected)
+        return;
+      if (res.status === "active") {
+        close();
+        onPaid(res.state);
+        return;
+      }
+      if (targetLocale === "zh" && res.status === "qr") {
+        dropForm();
+        pressedAt = 0;
+        payLocale = "zh";
+        current = { mode: "qr", ...res };
+        track?.("pay_switch_wechat");
+      } else if (targetLocale === "en" && res.status === "redirect") {
+        payLocale = "en";
+        current = { mode: "card", url: res.url, amountCents: ui.cardAmountCents };
+        pressedAt = canEmbedCardForm(res.url) ? Date.now() : 0;
+        showCardForm(res.url);
+        if (cardStep === "browser")
+          openCardUrl(res.url);
+        track?.("pay_switch_card");
+      } else if (res.status === "needsPhone") {
+        close();
+        startBuy?.(targetLocale);
+        return;
+      }
+    } catch {
+    } finally {
+      if (id === session) {
+        refreshing = false;
+        render();
+        scheduleTimers();
+      }
+    }
   });
   signInLinkBtn?.addEventListener("click", () => {
     close();
@@ -1684,7 +1809,7 @@ async function createPro(host, ui, showToast2, options = {}) {
       focusAction().focus();
   }, !canBuy, isApple);
   let lastPayment;
-  const wechatPay = host.orderPro && createWechatPay(ui, () => host.orderPro(), () => host.license(), () => state.account, (next) => {
+  const wechatPay = host.orderPro && createWechatPay(ui, (localeOverride) => host.orderPro(localeOverride ? { locale: localeOverride } : void 0), () => host.license(), () => state.account, (next) => {
     licenseKnown = true;
     setState(next);
   }, (url) => {
@@ -1692,15 +1817,31 @@ async function createPro(host, ui, showToast2, options = {}) {
       host.openExternalUrl(url);
     else
       window.open(url, "_blank", "noopener,noreferrer");
-  }, () => {
+  }, (localeOverride) => {
     if (lastPayment)
-      void startBuy(lastPayment.button, lastPayment.slot, lastPayment.message);
+      void startBuy(lastPayment.button, lastPayment.slot, lastPayment.message, false, localeOverride);
   }, canSignIn ? () => {
     if (lastPayment) {
       const targetBtn = lastPayment.slot === "#account-phone-slot" ? signIn : upgradeSignIn;
       openSignIn(targetBtn, lastPayment.slot, lastPayment.message);
     }
   } : void 0, (event) => host.track?.(event));
+  const ahaBanner = document.getElementById("yunfan-aha-nudge");
+  const ahaText = document.getElementById("yf-aha-text");
+  const ahaBuy = document.getElementById("yf-aha-buy");
+  const ahaClose = document.getElementById("yf-aha-close");
+  let ahaShown = false;
+  const hideAha = () => {
+    if (ahaBanner)
+      ahaBanner.hidden = true;
+  };
+  if (ahaBuy)
+    listen(ahaBuy, "click", () => {
+      hideAha();
+      openUpgrade();
+    });
+  if (ahaClose)
+    listen(ahaClose, "click", hideAha);
   const feedbackUi = host.feedback && createFeedbackController(host.feedback, ui, {
     track: (event) => host.track?.(event),
     toast,
@@ -2070,7 +2211,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     prepared = void 0;
     return host.orderPro();
   }
-  async function startBuy(button, slot, message, afterVerify = false) {
+  async function startBuy(button, slot, message, afterVerify = false, localeOverride) {
     if (busy || phoneSignIn?.isVerifying() || !canBuy)
       return;
     if (isApple)
@@ -2080,7 +2221,8 @@ async function createPro(host, ui, showToast2, options = {}) {
     setBusy(true);
     message.hidden = true;
     try {
-      const result = await orderOrPrepared();
+      const effectiveLocale = localeOverride ?? locale();
+      const result = localeOverride ? await host.orderPro({ locale: localeOverride }) : await orderOrPrepared();
       if (result.status === "active") {
         licenseKnown = true;
         const wasPro = state.pro;
@@ -2090,7 +2232,7 @@ async function createPro(host, ui, showToast2, options = {}) {
         return;
       }
       if (result.status === "qr") {
-        if (locale() === "en") {
+        if (effectiveLocale === "en") {
           showMessage(message, t("cardComingSoon"), "error");
           return;
         }
@@ -2111,13 +2253,13 @@ async function createPro(host, ui, showToast2, options = {}) {
           prefill: state.lastSignIn,
           onVerified: (verified) => {
             if (!verified.pro)
-              void startBuy(button, slot, message, true);
+              void startBuy(button, slot, message, true, localeOverride);
           }
         });
         return;
       }
       if (result.status === "redirect") {
-        if (locale() === "zh") {
+        if (effectiveLocale === "zh") {
           showMessage(message, t("checkoutFailed", { error: t("signInPageUnavailable") }), "error");
           return;
         }
@@ -2295,13 +2437,14 @@ async function createPro(host, ui, showToast2, options = {}) {
     const reviewBanner = document.getElementById("yunfan-review-banner");
     const fbOpen = Boolean(feedbackUi?.isOpen());
     for (const child of document.body.children) {
-      if (child instanceof HTMLElement && child !== dialog && child !== feedbackDialog && child !== reviewBanner && child.tagName !== "SCRIPT") {
+      if (child instanceof HTMLElement && child !== dialog && child !== feedbackDialog && child !== reviewBanner && child !== ahaBanner && child.tagName !== "SCRIPT") {
         child.inert = fbOpen || !dialog.hidden && (accessible || child !== toolbar);
       }
     }
     dialog.inert = fbOpen;
   }
   function openUpgrade(feature) {
+    hideAha();
     const accessible = hasAccess(state);
     const verifying = phoneSignIn?.isVerifying();
     const usesGone = state.freeQuota?.remaining === 0;
@@ -2314,8 +2457,10 @@ async function createPro(host, ui, showToast2, options = {}) {
     setPanel(false);
     const locked = $(".upgrade-locked");
     locked.hidden = !feature || accessible;
-    if (feature)
-      locked.textContent = t("locked", { feature: t(`featureName.${feature}`) });
+    if (feature) {
+      const reason = t(`lockedReason.${feature}`);
+      locked.textContent = reason === `lockedReason.${feature}` ? t("locked", { feature: t(`featureName.${feature}`) }) : reason;
+    }
     list.querySelectorAll("li").forEach((li) => li.classList.toggle("highlight", li.dataset.feature === feature));
     askedFeature = feature;
     allFeatures = false;
@@ -2498,6 +2643,7 @@ async function createPro(host, ui, showToast2, options = {}) {
       return;
     }
     const wasKnown = licenseKnown;
+    const prevFreeUsed = state.freeQuota?.used ?? 0;
     stateApplied = true;
     if (known)
       licenseKnown = true;
@@ -2532,6 +2678,15 @@ async function createPro(host, ui, showToast2, options = {}) {
       toast(t("magicSignedIn"));
     }
     renderState();
+    if (state.pro || !dialog.hidden)
+      hideAha();
+    else if (wasKnown && !ahaShown && canBuy && !isApple && ahaBanner && ahaText && ahaBuy && next.freeQuota && next.freeQuota.total > 0 && next.freeQuota.used > prevFreeUsed) {
+      ahaShown = true;
+      ahaText.textContent = t("ahaNudgeText", { used: next.freeQuota.used, remaining: next.freeQuota.remaining, total: next.freeQuota.total });
+      ahaBuy.textContent = t("ahaNudgeAction");
+      ahaBanner.hidden = false;
+      host.track?.("aha_nudge_view");
+    }
     if ((wasKnown || userActivating) && !wasPro && state.pro && state.needsEmailLink && canSignIn && phoneSignIn) {
       setPanel(true);
     }
@@ -2563,6 +2718,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     phoneSignIn?.close();
     wechatPay?.close();
     feedbackUi?.dispose();
+    hideAha();
     if (!dialog.hidden) {
       dialog.hidden = true;
       updateModalAccessibility(true);
@@ -2572,6 +2728,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     listeners.length = 0;
   }
   let receivedUpdate = false;
+  let late = false;
   const unsubscribe = host.onLicenseChange((next) => {
     receivedUpdate = true;
     setState(next);
@@ -2591,10 +2748,24 @@ async function createPro(host, ui, showToast2, options = {}) {
   else if (options.signal)
     listen(options.signal, "abort", dispose);
   let initialKnown = true;
-  const initial = await host.license().catch(() => {
+  const answer = host.license().catch(() => {
     initialKnown = false;
     return state;
   });
+  const patience = options.firstStateMs;
+  let timer;
+  const initial = await (patience === void 0 ? answer : Promise.race([answer, new Promise((resolve) => {
+    timer = setTimeout(() => resolve(void 0), patience);
+  })]));
+  clearTimeout(timer);
+  if (!initial) {
+    late = true;
+    void answer.then((next) => {
+      late = false;
+      if (!disposed && !receivedUpdate)
+        setState(next, initialKnown);
+    });
+  }
   if (isApple && host.appleIap) {
     const prod = await host.appleIap.getProduct().catch(() => void 0);
     if (prod?.formattedPrice)
@@ -2602,7 +2773,7 @@ async function createPro(host, ui, showToast2, options = {}) {
   }
   if (disposed) {
   } else {
-    if (!receivedUpdate)
+    if (initial && !receivedUpdate)
       setState(initial, initialKnown);
     else if (isApple)
       renderState();
@@ -2612,7 +2783,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     isPro: () => hasAccess(state),
     isPaidPro: () => Boolean(state.pro),
     allow(feature) {
-      if (hasAccess(state))
+      if (hasAccess(state) || late && !receivedUpdate)
         return true;
       if (!disposed)
         openUpgrade(feature);
@@ -2640,7 +2811,7 @@ async function createPro(host, ui, showToast2, options = {}) {
 
 // ../../packages/kit-web/dist/markup.js
 var ACCOUNT_HTML = '    <div id="account">\n      <button id="pro" type="button" aria-expanded="false" aria-controls="account-panel" hidden>\n        <span class="account-avatar" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.6"/><path d="M3.2 13.4c.7-2.2 2.5-3.4 4.8-3.4s4.1 1.2 4.8 3.4"/></svg><span id="account-unread-dot" class="account-unread-dot" hidden></span></span>\n        <span id="account-badge"></span>\n      </button>\n      <section id="account-panel" aria-labelledby="account-heading" hidden>\n        <div class="account-identity">\n          <span class="account-avatar" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.6"/><path d="M3.2 13.4c.7-2.2 2.5-3.4 4.8-3.4s4.1 1.2 4.8 3.4"/></svg></span>\n          <div class="account-identity-meta">\n            <p id="account-text"></p>\n            <h2 id="account-heading" data-i18n="accountHeading"></h2>\n          </div>\n        </div>\n        <div class="account-plan">\n          <div id="account-plan-status" class="account-plan-status">\n            <div class="account-plan-head">\n              <span class="account-plan-dot" aria-hidden="true"></span>\n              <strong id="account-plan-title"></strong>\n            </div>\n            <p id="account-plan-detail"></p>\n            <p id="account-usage" class="account-usage" hidden></p>\n          </div>\n          <div id="account-perks" class="account-perks" hidden>\n            <div class="account-perks-head">\n              <span class="account-perks-label"><span class="pro-mini-badge">PRO</span><span data-i18n="proPerksTitle"></span></span>\n              <span class="account-perks-price" data-i18n="proPriceTag"></span>\n            </div>\n            <ul class="account-perks-list">%PERKS%\n            </ul>\n            <a id="account-product-page" class="product-showcase-link" href="https://www.zhiyuanv.com/software.html" target="_blank" rel="noopener noreferrer" data-i18n="productPageLink" hidden></a>\n          </div>\n        </div>\n        <div class="account-primary">\n          <button id="account-bind-email" class="buy" type="button" data-i18n="bindEmailBtn" hidden></button>\n          <button id="account-buy" class="buy" type="button" data-i18n="buyPro" hidden></button>\n          <button id="account-restore-apple" class="account-menu-item" type="button" data-i18n="restoreApple" hidden></button>\n          <button id="account-sign-in" class="buy" type="button" data-i18n="signIn" hidden></button>\n          <a id="account-buy-bundle" class="bundle-offer-link" href="https://www.zhiyuanv.com/notehandoff.html" target="_blank" rel="noopener noreferrer" data-i18n="buyBundle" hidden></a>\n        </div>\n        <div id="account-feedback-bar" class="account-feedback-bar" hidden>\n          <button id="account-feedback-btn" class="account-menu-item account-feedback-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.8A1.3 1.3 0 0 1 3.8 2.5h8.4a1.3 1.3 0 0 1 1.3 1.3v5.6a1.3 1.3 0 0 1-1.3 1.3H6.4l-3.1 2.5v-2.5H3.8a1.3 1.3 0 0 1-1.3-1.3Z"/></svg><span data-i18n="feedbackMenu"></span><span id="account-feedback-unread" class="account-feedback-pill" hidden></span></button>\n        </div>\n        <div id="account-actions" class="account-actions" hidden>\n          <button id="switch-account" class="account-menu-item" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.5 13.5 5 11 7.5"/><path d="M2.5 5h11"/><path d="M5 13.5 2.5 11 5 8.5"/><path d="M13.5 11h-11"/></svg><span data-i18n="switchAccount"></span></button>\n          <button id="cancel-renewal" class="account-menu-item" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8 11.8 4.2"/></svg><span id="cancel-renewal-text"></span></button>\n          <button id="refund-order" class="account-menu-item danger" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.4-3.5"/><path d="M3 2.5v3h3"/></svg><span id="refund-order-text"></span></button>\n          <button id="sign-out" class="account-menu-item danger" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v8.4c0 .72.58 1.3 1.3 1.3H6"/><path d="M10.5 11 13.5 8l-3-3"/><path d="M13.5 8H6.5"/></svg><span data-i18n="signOut"></span></button>\n        </div>\n        <div id="account-phone-slot"></div>\n        <p id="account-message" class="billing-message" role="status" hidden></p>\n      </section>\n    </div>\n';
-var DIALOGS_HTML = '  <div id="upgrade" hidden>\n    <div class="upgrade-card" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">\n      <button class="upgrade-close" data-i18n-title="close">\xD7</button>\n      <div class="upgrade-head">\n        <span class="pro-pill">PRO</span>\n        <h2 id="upgrade-title" data-i18n="proTitle"></h2>\n      </div>\n      <p class="upgrade-sub" data-i18n="proSubtitle"></p>\n      <p id="trial-status" hidden></p>\n      <p id="trial-expired-message" data-i18n="trialExpired" hidden></p>\n      <p id="upgrade-usage" class="upgrade-usage" hidden></p>\n      <p class="upgrade-locked" hidden></p>\n      <p id="upgrade-account" hidden></p>\n      <ul class="upgrade-features"></ul>\n      <a id="upgrade-product-page" class="product-showcase-link" href="https://www.zhiyuanv.com/software.html" target="_blank" rel="noopener noreferrer" data-i18n="productPageLink" hidden></a>\n      <div class="upgrade-buy">\n        <button id="buy-pro" class="buy" type="button" data-i18n="buyPro" hidden></button>\n        <button id="upgrade-sign-in" class="buy" type="button" data-i18n="signIn" hidden></button>\n        <button id="restore-apple" class="link-btn" type="button" data-i18n="restoreApple" hidden></button>\n        <a id="buy-bundle" class="bundle-offer-link" href="https://www.zhiyuanv.com/notehandoff.html" target="_blank" rel="noopener noreferrer" data-i18n="buyBundle" hidden></a>\n      </div>\n      <div id="upgrade-account-actions" class="account-actions" hidden>\n        <button id="upgrade-switch-account" class="link-btn" type="button" data-i18n="switchAccount"></button>\n        <button id="upgrade-sign-out" class="link-btn danger" type="button" data-i18n="signOut"></button>\n      </div>\n      <div id="upgrade-phone-slot"></div>\n      <p id="checkout-msg" class="billing-message" role="status" hidden></p>\n      <div id="upgrade-fallback-wrap" class="upgrade-fallback-wrap" hidden>\n        <button id="upgrade-fallback-btn" type="button" class="link-btn upgrade-fallback-link"></button>\n      </div>\n      <div id="upgrade-feedback-wrap" class="upgrade-feedback-wrap" hidden>\n        <button id="upgrade-feedback-btn" type="button" class="link-btn upgrade-feedback-link" data-i18n="paywallFeedback"></button>\n      </div>\n    </div>\n  </div>\n\n  <div id="yunfan-feedback" hidden>\n    <div class="yf-fb-card" role="dialog" aria-modal="true" aria-labelledby="yunfan-feedback-title">\n      <div class="yf-fb-head">\n        <h2 id="yunfan-feedback-title" data-i18n="feedbackTitle"></h2>\n        <div class="yf-fb-tabs" role="tablist">\n          <button id="yf-fb-tab-compose" type="button" role="tab" aria-selected="true" class="yf-fb-tab is-active" data-i18n="feedbackTabCompose"></button>\n          <button id="yf-fb-tab-mine" type="button" role="tab" aria-selected="false" class="yf-fb-tab"><span data-i18n="feedbackTabMine"></span><span id="yf-fb-mine-badge" class="account-feedback-pill" hidden></span></button>\n        </div>\n        <button id="yf-fb-close" type="button" class="upgrade-close" data-i18n-title="close" aria-label="Close">\xD7</button>\n      </div>\n      <form id="yf-fb-compose-pane" class="yf-fb-body">\n        <div class="yf-fb-cats" role="radiogroup">\n          <button type="button" class="yf-fb-cat is-active" data-fb-cat="bug" data-i18n="feedbackCatBug"></button>\n          <button type="button" class="yf-fb-cat" data-fb-cat="feature" data-i18n="feedbackCatFeature"></button>\n          <button type="button" class="yf-fb-cat" data-fb-cat="billing" data-i18n="feedbackCatBilling"></button>\n          <button type="button" class="yf-fb-cat" data-fb-cat="ux" data-i18n="feedbackCatUx"></button>\n        </div>\n        <div id="yf-fb-dropzone" class="yf-fb-dropzone">\n          <textarea id="yf-fb-content" rows="4" maxlength="4000" data-i18n-placeholder="feedbackPlaceholder"></textarea>\n          <div class="yf-fb-media-bar">\n            <div id="yf-fb-thumbs" class="yf-fb-thumbs"></div>\n            <button id="yf-fb-add-img" type="button" class="yf-fb-add-img"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8"/><circle cx="5.6" cy="6" r="1.1"/><path d="m2.5 11.5 3.4-3.2 2.6 2.4 2.1-1.9 2.9 2.7"/></svg><span data-i18n="feedbackAddImage"></span></button>\n            <input id="yf-fb-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>\n          </div>\n        </div>\n        <div id="yf-fb-contact-field" class="yf-fb-field">\n          <label for="yf-fb-contact" data-i18n="feedbackContactLabel"></label>\n          <input id="yf-fb-contact" type="text" maxlength="200" data-i18n-placeholder="feedbackContactPlaceholder">\n        </div>\n        <p id="yf-fb-contact-signed" class="yf-fb-note" hidden></p>\n        <p class="yf-fb-note" data-i18n="feedbackEnvNote"></p>\n        <p id="yf-fb-status" class="billing-message" role="status" hidden></p>\n        <button id="yf-fb-submit" type="submit" class="buy" data-i18n="feedbackSubmit"></button>\n      </form>\n      <div id="yf-fb-mine-pane" class="yf-fb-body" hidden>\n        <div id="yf-fb-mine-list" class="yf-fb-list"></div>\n        <div id="yf-fb-thread-view" class="yf-fb-thread-view" hidden>\n          <button id="yf-fb-back" type="button" class="link-btn yf-fb-back" data-i18n="feedbackBackToList"></button>\n          <div id="yf-fb-thread-msgs" class="yf-fb-msgs"></div>\n          <form id="yf-fb-reply-form" class="yf-fb-reply-form">\n            <textarea id="yf-fb-reply-text" rows="2" maxlength="4000" data-i18n-placeholder="feedbackReplyPlaceholder"></textarea>\n            <div class="yf-fb-media-bar">\n              <div id="yf-fb-reply-thumbs" class="yf-fb-thumbs"></div>\n              <button id="yf-fb-reply-add-img" type="button" class="yf-fb-add-img"><span data-i18n="feedbackAddImage"></span></button>\n              <input id="yf-fb-reply-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>\n              <button id="yf-fb-reply-submit" type="submit" class="buy yf-fb-reply-btn" data-i18n="feedbackReplySend"></button>\n            </div>\n            <p id="yf-fb-reply-status" class="billing-message" role="status" hidden></p>\n          </form>\n        </div>\n      </div>\n    </div>\n    <div id="yf-fb-zoom" class="yf-fb-zoom" hidden>\n      <img id="yf-fb-zoom-img" alt="">\n    </div>\n  </div>\n\n  <aside id="yunfan-review-banner" class="yf-review-banner" role="status" hidden>\n    <span class="yf-review-ask" data-i18n="reviewBannerAsk"></span>\n    <div class="yf-review-actions">\n      <button id="yf-rev-good" type="button" class="yf-rev-btn yf-rev-btn--good" data-i18n="reviewBannerGood"></button>\n      <button id="yf-rev-feedback" type="button" class="yf-rev-btn" data-i18n="reviewBannerFeedback"></button>\n      <button id="yf-rev-close" type="button" class="yf-rev-close" data-i18n-title="close" aria-label="Close">\xD7</button>\n    </div>\n  </aside>\n\n  <template id="phone-sign-in-template">\n    <form class="phone-sign-in" aria-labelledby="phone-sign-in-title">\n      <div class="phone-sign-in-head">\n        <div class="phone-sign-in-brand">\n          <span class="phone-sign-in-badge" aria-hidden="true">\n            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2"/><path d="m2.5 4.4 5.5 4 5.5-4"/></svg>\n          </span>\n          <div>\n            <h3 id="phone-sign-in-title" data-i18n="phoneSignIn"></h3>\n            <p class="phone-sign-in-sub" data-i18n="phoneSignInSub"></p>\n          </div>\n        </div>\n        <button id="cancel-phone-sign-in" type="button" class="phone-sign-in-close" data-i18n-title="close" aria-label="Close">\n          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>\n        </button>\n      </div>\n      <div class="phone-field">\n        <label for="sign-in-phone" data-i18n="phoneNumber"></label>\n        <div class="phone-code-row phone-email-row">\n          <svg class="phone-input-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.8"/><path d="m2.4 4.2 5.6 4.2 5.6-4.2"/></svg>\n          <input id="sign-in-phone" type="text" inputmode="email" autocomplete="email" maxlength="254" required data-i18n-placeholder="phonePlaceholder">\n          <button id="send-phone-code" type="button"></button>\n        </div>\n      </div>\n      <div class="phone-field">\n        <label for="sign-in-code" data-i18n="phoneCode"></label>\n        <input id="sign-in-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required data-i18n-placeholder="phoneCodePlaceholder">\n      </div>\n      <div id="wechat-tx-field" class="phone-field" hidden>\n        <label for="sign-in-wechat-tx" data-i18n="wechatTxLabel"></label>\n        <input id="sign-in-wechat-tx" type="text" autocomplete="off" maxlength="64" data-i18n-placeholder="wechatTxPlaceholder">\n      </div>\n      <p id="phone-sign-in-status" class="billing-message" role="status" aria-live="polite" hidden></p>\n      <button class="buy" type="submit" data-i18n="phoneVerifySubmit"></button>\n      <button id="toggle-wechat-tx" type="button" class="link-btn phone-wechat-tx-toggle" data-i18n="wechatTxToggle" hidden></button>\n      <p class="phone-sign-in-hint" data-i18n="phoneSignInHint"></p>\n    </form>\n  </template>\n\n  <template id="wechat-pay-template">\n    <section class="wechat-pay" aria-labelledby="wechat-pay-title">\n      <div class="wechat-pay-head">\n        <div class="wechat-pay-brand">\n          <span class="wechat-pay-icon" aria-hidden="true">\n            <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 1.8 3.2 4.6v4.9c0 4.4 2.9 7.8 6.8 8.7 3.9-.9 6.8-4.3 6.8-8.7V4.6L10 1.8Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m7.2 10.1 2 2 3.8-3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>\n          </span>\n          <div>\n            <h3 id="wechat-pay-title" data-i18n="wechatPayTitle"></h3>\n            <p class="wechat-pay-sub" data-i18n="wechatPaySub"></p>\n          </div>\n        </div>\n        <button id="close-wechat-pay" type="button" class="phone-sign-in-close" data-i18n-title="close" aria-label="Close">\n          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>\n        </button>\n      </div>\n      <div class="wechat-pay-meta">\n        <div class="wechat-pay-meta-info">\n          <span class="wechat-pay-product"><span class="pro-mini-badge">PRO</span><span data-i18n="wechatPayProduct"></span></span>\n          <span id="wechat-pay-account" class="wechat-pay-account" hidden></span>\n        </div>\n        <strong id="wechat-pay-amount" class="wechat-pay-amount"></strong>\n      </div>\n      <div id="wechat-pay-stage" class="wechat-pay-stage">\n        <img id="wechat-pay-qr" width="168" height="168" alt="WeChat Pay QR code">\n        <div id="wechat-pay-expired" class="wechat-pay-expired" hidden>\n          <span data-i18n="wechatPayExpired"></span>\n          <button id="refresh-wechat-pay" type="button" class="wechat-refresh-btn" data-i18n="wechatPayRefresh"></button>\n        </div>\n      </div>\n      <div id="card-pay-stage" class="card-pay-stage" hidden>\n        <p id="card-pay-loading" class="card-pay-loading" role="status" hidden></p>\n        <div id="card-pay-form" class="card-pay-form"></div>\n        <button id="card-pay-btn" type="button" class="buy" data-i18n="cardPayBtn"></button>\n      </div>\n      <div class="wechat-pay-status">\n        <span class="wechat-pay-dot" aria-hidden="true"></span>\n        <span id="wechat-pay-expires"></span>\n      </div>\n      <p class="wechat-pay-note" data-i18n="wechatPayNote"></p>\n      <button id="wechat-pay-sign-in" type="button" class="link-btn wechat-pay-sign-in" data-i18n="wechatPayExistingSignIn" hidden></button>\n    </section>\n  </template>';
+var DIALOGS_HTML = '  <div id="upgrade" hidden>\n    <div class="upgrade-card" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">\n      <button class="upgrade-close" data-i18n-title="close">\xD7</button>\n      <div class="upgrade-head">\n        <span class="pro-pill">PRO</span>\n        <h2 id="upgrade-title" data-i18n="proTitle"></h2>\n      </div>\n      <p class="upgrade-sub" data-i18n="proSubtitle"></p>\n      <p id="trial-status" hidden></p>\n      <p id="trial-expired-message" data-i18n="trialExpired" hidden></p>\n      <p id="upgrade-usage" class="upgrade-usage" hidden></p>\n      <p class="upgrade-locked" hidden></p>\n      <p id="upgrade-account" hidden></p>\n      <ul class="upgrade-features"></ul>\n      <a id="upgrade-product-page" class="product-showcase-link" href="https://www.zhiyuanv.com/software.html" target="_blank" rel="noopener noreferrer" data-i18n="productPageLink" hidden></a>\n      <div class="upgrade-buy">\n        <button id="buy-pro" class="buy" type="button" data-i18n="buyPro" hidden></button>\n        <button id="upgrade-sign-in" class="buy" type="button" data-i18n="signIn" hidden></button>\n        <button id="restore-apple" class="link-btn" type="button" data-i18n="restoreApple" hidden></button>\n        <a id="buy-bundle" class="bundle-offer-link" href="https://www.zhiyuanv.com/notehandoff.html" target="_blank" rel="noopener noreferrer" data-i18n="buyBundle" hidden></a>\n      </div>\n      <div id="upgrade-account-actions" class="account-actions" hidden>\n        <button id="upgrade-switch-account" class="link-btn" type="button" data-i18n="switchAccount"></button>\n        <button id="upgrade-sign-out" class="link-btn danger" type="button" data-i18n="signOut"></button>\n      </div>\n      <div id="upgrade-phone-slot"></div>\n      <p id="checkout-msg" class="billing-message" role="status" hidden></p>\n      <div id="upgrade-fallback-wrap" class="upgrade-fallback-wrap" hidden>\n        <button id="upgrade-fallback-btn" type="button" class="link-btn upgrade-fallback-link"></button>\n      </div>\n      <div id="upgrade-feedback-wrap" class="upgrade-feedback-wrap" hidden>\n        <button id="upgrade-feedback-btn" type="button" class="link-btn upgrade-feedback-link" data-i18n="paywallFeedback"></button>\n      </div>\n    </div>\n  </div>\n\n  <div id="yunfan-feedback" hidden>\n    <div class="yf-fb-card" role="dialog" aria-modal="true" aria-labelledby="yunfan-feedback-title">\n      <div class="yf-fb-head">\n        <h2 id="yunfan-feedback-title" data-i18n="feedbackTitle"></h2>\n        <div class="yf-fb-tabs" role="tablist">\n          <button id="yf-fb-tab-compose" type="button" role="tab" aria-selected="true" class="yf-fb-tab is-active" data-i18n="feedbackTabCompose"></button>\n          <button id="yf-fb-tab-mine" type="button" role="tab" aria-selected="false" class="yf-fb-tab"><span data-i18n="feedbackTabMine"></span><span id="yf-fb-mine-badge" class="account-feedback-pill" hidden></span></button>\n        </div>\n        <button id="yf-fb-close" type="button" class="upgrade-close" data-i18n-title="close" aria-label="Close">\xD7</button>\n      </div>\n      <form id="yf-fb-compose-pane" class="yf-fb-body">\n        <div class="yf-fb-cats" role="radiogroup">\n          <button type="button" class="yf-fb-cat is-active" data-fb-cat="bug" data-i18n="feedbackCatBug"></button>\n          <button type="button" class="yf-fb-cat" data-fb-cat="feature" data-i18n="feedbackCatFeature"></button>\n          <button type="button" class="yf-fb-cat" data-fb-cat="billing" data-i18n="feedbackCatBilling"></button>\n          <button type="button" class="yf-fb-cat" data-fb-cat="ux" data-i18n="feedbackCatUx"></button>\n        </div>\n        <div id="yf-fb-dropzone" class="yf-fb-dropzone">\n          <textarea id="yf-fb-content" rows="4" maxlength="4000" data-i18n-placeholder="feedbackPlaceholder"></textarea>\n          <div class="yf-fb-media-bar">\n            <div id="yf-fb-thumbs" class="yf-fb-thumbs"></div>\n            <button id="yf-fb-add-img" type="button" class="yf-fb-add-img"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8"/><circle cx="5.6" cy="6" r="1.1"/><path d="m2.5 11.5 3.4-3.2 2.6 2.4 2.1-1.9 2.9 2.7"/></svg><span data-i18n="feedbackAddImage"></span></button>\n            <input id="yf-fb-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>\n          </div>\n        </div>\n        <div id="yf-fb-contact-field" class="yf-fb-field">\n          <label for="yf-fb-contact" data-i18n="feedbackContactLabel"></label>\n          <input id="yf-fb-contact" type="text" maxlength="200" data-i18n-placeholder="feedbackContactPlaceholder">\n        </div>\n        <p id="yf-fb-contact-signed" class="yf-fb-note" hidden></p>\n        <p class="yf-fb-note" data-i18n="feedbackEnvNote"></p>\n        <p id="yf-fb-status" class="billing-message" role="status" hidden></p>\n        <button id="yf-fb-submit" type="submit" class="buy" data-i18n="feedbackSubmit"></button>\n      </form>\n      <div id="yf-fb-mine-pane" class="yf-fb-body" hidden>\n        <div id="yf-fb-mine-list" class="yf-fb-list"></div>\n        <div id="yf-fb-thread-view" class="yf-fb-thread-view" hidden>\n          <button id="yf-fb-back" type="button" class="link-btn yf-fb-back" data-i18n="feedbackBackToList"></button>\n          <div id="yf-fb-thread-msgs" class="yf-fb-msgs"></div>\n          <form id="yf-fb-reply-form" class="yf-fb-reply-form">\n            <textarea id="yf-fb-reply-text" rows="2" maxlength="4000" data-i18n-placeholder="feedbackReplyPlaceholder"></textarea>\n            <div class="yf-fb-media-bar">\n              <div id="yf-fb-reply-thumbs" class="yf-fb-thumbs"></div>\n              <button id="yf-fb-reply-add-img" type="button" class="yf-fb-add-img"><span data-i18n="feedbackAddImage"></span></button>\n              <input id="yf-fb-reply-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>\n              <button id="yf-fb-reply-submit" type="submit" class="buy yf-fb-reply-btn" data-i18n="feedbackReplySend"></button>\n            </div>\n            <p id="yf-fb-reply-status" class="billing-message" role="status" hidden></p>\n          </form>\n        </div>\n      </div>\n    </div>\n    <div id="yf-fb-zoom" class="yf-fb-zoom" hidden>\n      <img id="yf-fb-zoom-img" alt="">\n    </div>\n  </div>\n\n  <aside id="yunfan-review-banner" class="yf-review-banner" role="status" hidden>\n    <span class="yf-review-ask" data-i18n="reviewBannerAsk"></span>\n    <div class="yf-review-actions">\n      <button id="yf-rev-good" type="button" class="yf-rev-btn yf-rev-btn--good" data-i18n="reviewBannerGood"></button>\n      <button id="yf-rev-feedback" type="button" class="yf-rev-btn" data-i18n="reviewBannerFeedback"></button>\n      <button id="yf-rev-close" type="button" class="yf-rev-close" data-i18n-title="close" aria-label="Close">\xD7</button>\n    </div>\n  </aside>\n\n  <aside id="yunfan-aha-nudge" class="yf-review-banner yf-aha-nudge" role="status" hidden>\n    <span id="yf-aha-text" class="yf-review-ask"></span>\n    <div class="yf-review-actions">\n      <button id="yf-aha-buy" type="button" class="yf-rev-btn yf-rev-btn--good"></button>\n      <button id="yf-aha-close" type="button" class="yf-rev-close" data-i18n-title="close" aria-label="Close">\xD7</button>\n    </div>\n  </aside>\n\n  <template id="phone-sign-in-template">\n    <form class="phone-sign-in" aria-labelledby="phone-sign-in-title">\n      <div class="phone-sign-in-head">\n        <div class="phone-sign-in-brand">\n          <span class="phone-sign-in-badge" aria-hidden="true">\n            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2"/><path d="m2.5 4.4 5.5 4 5.5-4"/></svg>\n          </span>\n          <div>\n            <h3 id="phone-sign-in-title" data-i18n="phoneSignIn"></h3>\n            <p class="phone-sign-in-sub" data-i18n="phoneSignInSub"></p>\n          </div>\n        </div>\n        <button id="cancel-phone-sign-in" type="button" class="phone-sign-in-close" data-i18n-title="close" aria-label="Close">\n          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>\n        </button>\n      </div>\n      <div class="phone-field">\n        <label for="sign-in-phone" data-i18n="phoneNumber"></label>\n        <div class="phone-code-row phone-email-row">\n          <svg class="phone-input-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.8"/><path d="m2.4 4.2 5.6 4.2 5.6-4.2"/></svg>\n          <input id="sign-in-phone" type="text" inputmode="email" autocomplete="email" maxlength="254" required data-i18n-placeholder="phonePlaceholder">\n          <button id="send-phone-code" type="button"></button>\n        </div>\n      </div>\n      <div class="phone-field">\n        <label for="sign-in-code" data-i18n="phoneCode"></label>\n        <input id="sign-in-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required data-i18n-placeholder="phoneCodePlaceholder">\n      </div>\n      <div id="wechat-tx-field" class="phone-field" hidden>\n        <label for="sign-in-wechat-tx" data-i18n="wechatTxLabel"></label>\n        <input id="sign-in-wechat-tx" type="text" autocomplete="off" maxlength="64" data-i18n-placeholder="wechatTxPlaceholder">\n      </div>\n      <p id="phone-sign-in-status" class="billing-message" role="status" aria-live="polite" hidden></p>\n      <button class="buy" type="submit" data-i18n="phoneVerifySubmit"></button>\n      <button id="toggle-wechat-tx" type="button" class="link-btn phone-wechat-tx-toggle" data-i18n="wechatTxToggle" hidden></button>\n      <p class="phone-sign-in-hint" data-i18n="phoneSignInHint"></p>\n    </form>\n  </template>\n\n  <template id="wechat-pay-template">\n    <section class="wechat-pay" aria-labelledby="wechat-pay-title">\n      <div class="wechat-pay-head">\n        <div class="wechat-pay-brand">\n          <span class="wechat-pay-icon" aria-hidden="true">\n            <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 1.8 3.2 4.6v4.9c0 4.4 2.9 7.8 6.8 8.7 3.9-.9 6.8-4.3 6.8-8.7V4.6L10 1.8Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m7.2 10.1 2 2 3.8-3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>\n          </span>\n          <div>\n            <h3 id="wechat-pay-title" data-i18n="wechatPayTitle"></h3>\n            <p class="wechat-pay-sub" data-i18n="wechatPaySub"></p>\n          </div>\n        </div>\n        <button id="close-wechat-pay" type="button" class="phone-sign-in-close" data-i18n-title="close" aria-label="Close">\n          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>\n        </button>\n      </div>\n      <div class="wechat-pay-meta">\n        <div class="wechat-pay-meta-info">\n          <span class="wechat-pay-product"><span class="pro-mini-badge">PRO</span><span data-i18n="wechatPayProduct"></span></span>\n          <span id="wechat-pay-account" class="wechat-pay-account" hidden></span>\n        </div>\n        <strong id="wechat-pay-amount" class="wechat-pay-amount"></strong>\n      </div>\n      <div id="wechat-pay-stage" class="wechat-pay-stage">\n        <img id="wechat-pay-qr" width="168" height="168" alt="WeChat Pay QR code">\n        <div id="wechat-pay-expired" class="wechat-pay-expired" hidden>\n          <span data-i18n="wechatPayExpired"></span>\n          <button id="refresh-wechat-pay" type="button" class="wechat-refresh-btn" data-i18n="wechatPayRefresh"></button>\n        </div>\n      </div>\n      <div id="card-pay-stage" class="card-pay-stage" hidden>\n        <p id="card-pay-loading" class="card-pay-loading" role="status" hidden></p>\n        <div id="card-pay-form" class="card-pay-form"></div>\n        <button id="card-pay-btn" type="button" class="buy" data-i18n="cardPayBtn"></button>\n      </div>\n      <div class="wechat-pay-status">\n        <span class="wechat-pay-dot" aria-hidden="true"></span>\n        <span id="wechat-pay-expires"></span>\n      </div>\n      <p class="wechat-pay-note" data-i18n="wechatPayNote"></p>\n      <button id="wechat-pay-switch" type="button" class="link-btn wechat-pay-switch" hidden></button>\n      <button id="wechat-pay-sign-in" type="button" class="link-btn wechat-pay-sign-in" data-i18n="wechatPayExistingSignIn" hidden></button>\n    </section>\n  </template>';
 function nodesAfter(parent, before) {
   const nodes = [];
   for (let node = before ? before.nextSibling : parent.firstChild; node; node = node.nextSibling)
@@ -2782,6 +2953,10 @@ var TEMPLATES = {
     "wechatPayTitle": "\u5FAE\u4FE1\u626B\u7801\u5F00\u901A Pro",
     "wechatPayWaiting": "\u7B49\u5F85\u5FAE\u4FE1\u626B\u7801\u786E\u8BA4 \xB7 \u6709\u6548\u81F3 {time}",
     "wechatPayWaitingSimple": "\u7B49\u5F85\u5FAE\u4FE1\u626B\u7801\u786E\u8BA4\u2026",
+    "wechatPaySwitchToQr": "\u6539\u7528\u5FAE\u4FE1\u626B\u7801\u652F\u4ED8\uFF08{price}\uFF09 \u2192",
+    "wechatPaySwitchToCard": "\u6539\u7528\u6D77\u5916\u94F6\u884C\u5361\u652F\u4ED8\uFF08{price}\uFF09 \u2192",
+    "ahaNudgeText": "\u5DF2\u5B8C\u6210\u9996\u6B21\u4F53\u9A8C\uFF08\u5269\u4F59 {remaining}/{total} \u6B21\u514D\u8D39\u989D\u5EA6\uFF09\xB7 \u5F00\u901A Pro\uFF08%PRICE%%PER%\uFF09\u4E0D\u9650\u6B21\u4F7F\u7528",
+    "ahaNudgeAction": "\u5F00\u901A Pro",
     "restoreApple": "\u6062\u590D Apple \u8D2D\u4E70",
     "appleFreeBadge": "\u89E3\u9501 Pro",
     "appleFreePlan": "\u514D\u8D39\u4E0B\u8F7D\u4F53\u9A8C\u7248",
@@ -2983,6 +3158,10 @@ var TEMPLATES = {
     "wechatPayTitle": "WeChat Pay",
     "wechatPayWaiting": "Waiting for confirmation \xB7 Valid until {time}",
     "wechatPayWaitingSimple": "Waiting for confirmation\u2026",
+    "wechatPaySwitchToQr": "\u5FAE\u4FE1\u626B\u7801\u652F\u4ED8\uFF08{price}\uFF09 \xB7 WeChat Pay \u2192",
+    "wechatPaySwitchToCard": "Pay by card ({price}) \u2192",
+    "ahaNudgeText": "First run complete ({remaining}/{total} free left) \xB7 Subscribe to Pro (%PRICE%%PER%) for unlimited access",
+    "ahaNudgeAction": "Get Pro",
     "restoreApple": "Restore Purchases",
     "appleFreeBadge": "Unlock Pro",
     "appleFreePlan": "Free Download Preview",
@@ -3134,7 +3313,8 @@ var LIFETIME_TEMPLATES = {
     bindEmailUnlockedToast: "\u2713 %APP% Pro \u5DF2\u6C38\u4E45\u89E3\u9501\uFF01\u5EFA\u8BAE\u987A\u624B\u7ED1\u5B9A\u90AE\u7BB1\u4EE5\u4FBF\u591A\u53F0\u7535\u8111\u540C\u6B65",
     wechatPayNote: "%PRICE% \u7EC8\u8EAB\u4E70\u65AD \xB7 %REFUND_NOTE%",
     wechatPayProduct: "%APP% Pro \u7EC8\u8EAB\u4F1A\u5458",
-    wechatPaySub: "\u5FAE\u4FE1\u626B\u4E00\u626B\u652F\u4ED8 \xB7 \u4ED8\u6B3E\u540E\u5373\u523B\u6C38\u4E45\u89E3\u9501"
+    wechatPaySub: "\u5FAE\u4FE1\u626B\u4E00\u626B\u652F\u4ED8 \xB7 \u4ED8\u6B3E\u540E\u5373\u523B\u6C38\u4E45\u89E3\u9501",
+    ahaNudgeText: "\u5DF2\u5B8C\u6210\u9996\u6B21\u4F53\u9A8C\uFF08\u5269\u4F59 {remaining}/{total} \u6B21\u514D\u8D39\u989D\u5EA6\uFF09\xB7 %PRICE% \u7EC8\u8EAB\u4E70\u65AD%REFUND_TAG%\uFF0C\u65E0\u9650\u5904\u7406\u81EA\u6709\u5185\u5BB9"
   },
   en: {
     paywallAssure: "Pay by card, no sign-up needed%REFUND_SUB%",
@@ -3151,7 +3331,8 @@ var LIFETIME_TEMPLATES = {
     freeQuotaExpired: "You've used all {total} free full-featured sessions on your own files. Unlock Pro (%PRICE% one-time%REFUND_TAG%) for unlimited lifetime access, or sign in if you already purchased.",
     freeQuotaExpiredSignedIn: "You've used all {total} free sessions on your own files. Unlock Pro (%PRICE% one-time%REFUND_TAG%) or switch to an account that has it.",
     wechatPayNote: "%PRICE% one-time \xB7 %REFUND_NOTE%",
-    wechatPayProduct: "%APP% Pro \xB7 Lifetime"
+    wechatPayProduct: "%APP% Pro \xB7 Lifetime",
+    ahaNudgeText: "First run complete ({remaining}/{total} free left) \xB7 %PRICE% one-time%REFUND_TAG% for unlimited lifetime access"
   }
 };
 var LIFETIME_NO_LOCAL_TRIAL_TEMPLATES = {
@@ -3312,8 +3493,14 @@ function applyLivePricingToStrings(target, pricing, fallbackFacts, fallbackOverr
   const rebuilt = accountStrings(nextFacts, nextOverrides);
   Object.assign(target.zh, rebuilt.zh);
   Object.assign(target.en, rebuilt.en);
-  stringMeta.set(target, { facts: baseFacts, overrides: baseOverrides });
+  stringMeta.set(target, { facts: nextFacts, overrides: baseOverrides });
   return true;
+}
+function hasDomesticPrice(source) {
+  const facts = stringMeta.get(source)?.facts;
+  if (facts)
+    return Boolean(facts.priceZh.trim());
+  return Boolean(source.zh?.proPriceTag && /\d/.test(source.zh.proPriceTag));
 }
 function defaultProductUrl(source) {
   const appName = typeof source === "string" ? source : stringMeta.get(source)?.facts.appName;
@@ -3410,8 +3597,8 @@ function showPromo(parent, view) {
   const menu = el("div", "yf-promo-menu");
   menu.setAttribute("role", "menu");
   menu.hidden = true;
-  const entry = (label, choose) => {
-    const button = el("button", "yf-promo-menu-item", label);
+  const entry = (label2, choose) => {
+    const button = el("button", "yf-promo-menu-item", label2);
     button.type = "button";
     button.setAttribute("role", "menuitem");
     button.addEventListener("click", () => {
@@ -3622,14 +3809,15 @@ function createAccountHost(given) {
     else
       window.open(url, "_blank", "noopener,noreferrer");
   }
-  async function orderPro(options2) {
+  async function orderPro(opts) {
     let result;
     try {
-      result = (await request("order-pro", { ...locale(), ...options2?.prepared && { prepared: true } })).result;
+      const loc = opts?.locale ? { locale: opts.locale } : locale();
+      result = (await request("order-pro", { ...loc, ...opts?.prepared && { prepared: true } })).result;
     } catch (error) {
       if (!(error instanceof AccountRequestError) || error.status !== 501)
         throw error;
-      if (options2?.prepared)
+      if (opts?.prepared)
         throw error;
       await checkout("buy");
       return { status: "redirect", url: "about:blank" };
@@ -3711,9 +3899,12 @@ function createAccountHost(given) {
 }
 function createAccountUi(options) {
   const locale = typeof options.locale === "function" ? options.locale : () => options.locale;
-  const t = (key, vars = {}) => (options.strings[locale()][key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ""));
+  const tLocale = (loc, key, vars = {}) => (options.strings[loc][key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ""));
+  const t = (key, vars = {}) => tLocale(locale(), key, vars);
   const ui = {
     t,
+    tLocale,
+    hasDomesticWechat: () => hasDomesticPrice(options.strings),
     applyI18n(root) {
       root.querySelectorAll("[data-i18n]").forEach((el2) => {
         el2.textContent = t(el2.dataset.i18n);
@@ -3752,7 +3943,7 @@ function mountMoreTools(host, options = {}) {
   const panel = document.querySelector("#account-panel");
   if (!panel)
     return;
-  const label = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
+  const label2 = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
   const fixed = panel.querySelector("#account-buy-bundle");
   if (fixed)
     fixed.style.display = "none";
@@ -3773,7 +3964,7 @@ function mountMoreTools(host, options = {}) {
     const section = document.createElement("div");
     section.className = "account-tools";
     const heading = document.createElement("p");
-    heading.textContent = label;
+    heading.textContent = label2;
     section.append(heading);
     for (const tool of tools) {
       const button = document.createElement("button");
@@ -4123,7 +4314,12 @@ var ALL_GATES = [
 ];
 var TEXT2 = {
   zh: {
-    needPro: "\u514D\u8D39\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u5904\u7406\u65B0\u9879\u76EE\u9700\u8981\u5F00\u901A Pro\u3002",
+    needPro: "\u8FD9\u4E2A\u9879\u76EE\u514D\u8D39\u5199\u56DE\u7684 {limit} \u6761\u8BD1\u6587\u5DF2\u7528\u5B8C\uFF0C\u5199\u56DE\u66F4\u591A\u9700\u8981 Pro\u3002\u8FD9\u6B21\u6CA1\u6709\u5199\u5165\uFF0C\u6539\u52A8\u8FD8\u5728\u4E0B\u65B9\u77E9\u9635\u91CC\uFF0C\u5F00\u901A\u540E\u518D\u70B9\u4E00\u6B21\u5373\u53EF\u3002",
+    needFewer: "\u8FD9\u6B21\u6709 {asked} \u6761\u65B0\u8BD1\u6587\uFF0C\u8FD9\u4E2A\u9879\u76EE\u514D\u8D39\u7684\u8FD8\u5269 {left} \u6761\uFF0C\u6240\u4EE5\u6CA1\u6709\u5199\u5165\u3002\u8BF7\u5148\u6539 {left} \u6761\u4EE5\u5185\uFF0C\u6216\u5F00\u901A Pro \u4E0D\u9650\u6761\u6570\u3002\u6539\u52A8\u8FD8\u5728\u4E0B\u65B9\u77E9\u9635\u91CC\u3002",
+    freeLeft: "\u514D\u8D39\u7248\uFF1A\u8FD9\u4E2A\u9879\u76EE\u8FD8\u80FD\u5199\u56DE {left} \u6761\u8BD1\u6587\uFF0C\u91CD\u5199\u540C\u4E00\u6761\u4E0D\u53E6\u7B97\uFF1B\u5199\u56DE\u66F4\u591A\u9700\u8981 Pro{price}\u3002\u4F53\u68C0\u3001\u626B\u63CF\u548C\u751F\u6210\u6279\u6B21\u4E00\u76F4\u514D\u8D39\u3002",
+    freeNone: "\u8FD9\u4E2A\u9879\u76EE\u514D\u8D39\u5199\u56DE\u7684 {limit} \u6761\u8BD1\u6587\u5DF2\u7528\u5B8C\uFF0C\u5199\u8FC7\u7684\u53EF\u4EE5\u968F\u65F6\u91CD\u5199\uFF1B\u5199\u56DE\u66F4\u591A\u9700\u8981 Pro{price}\u3002\u4F53\u68C0\u3001\u626B\u63CF\u548C\u751F\u6210\u6279\u6B21\u4E00\u76F4\u514D\u8D39\u3002",
+    price: "\uFF08{price}\uFF09",
+    demoHint: "\u8FD9\u662F\u5185\u7F6E\u793A\u4F8B\u7684\u7ED3\u679C\u3002\u4F60\u81EA\u5DF1\u7684\u9879\u76EE\u4E5F\u80FD\u514D\u8D39\u4F53\u68C0\u3001\u626B\u63CF\u548C\u751F\u6210\u6279\u6B21\uFF0C\u6BCF\u4E2A\u9879\u76EE\u514D\u8D39\u5199\u56DE 20 \u6761\u8BD1\u6587\u3002",
     title: "GlotGrid \u2014 \u591A\u8BED\u8A00\u56FD\u9645\u5316\u77E9\u9635\u4E0E\u6F0F\u7FFB\u5DE1\u68C0\u53F0",
     workspaceLabel: "\u5DE5\u4F5C\u533A\u8DEF\u5F84",
     workspacePlaceholder: "\u8F93\u5165\u672C\u5730\u9879\u76EE\u76EE\u5F55\uFF08\u6216\u70B9\u51FB\u53F3\u4FA7\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\uFF09",
@@ -4216,7 +4412,12 @@ var TEXT2 = {
     "why.UNKNOWN_KEY": "\u6E90\u8BED\u8A00\u91CC\u6CA1\u6709\u8FD9\u4E2A\u952E"
   },
   en: {
-    needPro: "Your free uses are used up. New projects need Pro.",
+    needPro: "The {limit} free translations for this project are used up; writing back more needs Pro. Nothing was written. Your edits are still in the matrix below: click again once Pro is active.",
+    needFewer: "This has {asked} new translations and {left} free ones are left for this project, so nothing was written. Edit at most {left}, or get Pro for any number. Your edits are still in the matrix below.",
+    freeLeft: "Free: {left} more translation(s) can be written back to this project; rewriting one is free. More need Pro{price}. Audits, scans and batches are always free.",
+    freeNone: "The {limit} free translations for this project are used; you can rewrite them any time. More need Pro{price}. Audits, scans and batches are always free.",
+    price: " ({price})",
+    demoHint: "This is the result of the built-in example. Audits, scans and batches of your own project are free too, and 20 translations per project can be written back free.",
     title: "GlotGrid \u2014 i18n Ally Matrix & Locale Sync Studio",
     workspaceLabel: "Workspace",
     workspacePlaceholder: "Enter local workspace path (or click Try example)",
@@ -4294,31 +4495,25 @@ var TEXT2 = {
 };
 var OWN_ACCOUNT_TEXT = {
   zh: {
-    "feature.audit": "\u591A\u683C\u5F0F\u56FD\u9645\u5316\u89E3\u6790\u4E0E 6 \u9879\u53D1\u5E03\u95E8\u7981\uFF08\u7F3A\u6F0F\u3001\u5B64\u513F\u3001\u5360\u4F4D\u7B26\u3001\u957F\u5EA6\u9884\u7B97\u3001\u672F\u8BED\u9501\u3001\u8FC7\u671F\u6307\u7EB9\uFF09",
-    "featureName.audit": "6 \u9879\u53D1\u5E03\u95E8\u7981",
-    "feature.scanner": "\u9759\u6001\u626B\u63CF TSX / JSX / Vue / HTML \u786C\u7F16\u7801 UI \u6587\u6848\u5E76\u751F\u6210\u8BED\u4E49\u70B9\u540D Key",
-    "featureName.scanner": "\u786C\u7F16\u7801\u626B\u63CF",
-    "feature.batch": "\u751F\u6210 <1,500 Token \u672F\u8BED\u9501\u5B9A\u7FFB\u8BD1\u6279\uFF0C\u6821\u9A8C\u5360\u4F4D\u7B26\u540E\u5B89\u5168\u56DE\u5199\u591A\u8BED\u8A00\u6587\u4EF6",
-    "featureName.batch": "\u6279\u540C\u6B65\u4E0E\u6821\u9A8C\u56DE\u5199",
-    "perk.audit": "7 \u79CD\u672C\u5730\u5316\u683C\u5F0F\u89E3\u6790\u4E0E 6 \u9879\u53D1\u5E03\u95E8\u7981\u8BC4\u5206",
-    "perk.scanner": "TSX / Vue / HTML \u786C\u7F16\u7801 UI \u6587\u6848\u626B\u63CF\u4E0E\u8BED\u4E49 Key \u5EFA\u8BAE",
-    "perk.batch": "<1,500 Token \u672F\u8BED\u9501\u5B9A\u6279\u540C\u6B65\u4E0E\u9632\u7834\u574F\u56DE\u5199",
+    "feature.batch": "\u8BD1\u6587\u5199\u56DE\u4E0D\u9650\u6761\u6570\uFF1A\u6821\u9A8C\u5360\u4F4D\u7B26\u3001\u672F\u8BED\u548C\u957F\u5EA6\u540E\uFF0C\u5199\u8FDB\u5404\u8BED\u8A00\u6587\u4EF6\u5E76\u66F4\u65B0\u6307\u7EB9",
+    "featureName.batch": "\u4E0D\u9650\u6761\u6570\u7684\u8BD1\u6587\u5199\u56DE",
+    "lockedReason.batch": "\u514D\u8D39\uFF1A\u68C0\u67E5\u548C\u626B\u63CF\u4E0D\u9650\u6B21\uFF0C\u6BCF\u4E2A\u9879\u76EE\u5199\u56DE 20 \u6761\u8BD1\u6587\u3002\u5199\u56DE\u66F4\u591A\u9700\u8981 Pro\u3002",
+    "perk.audit": "\u8BD1\u6587\u5199\u56DE\u4E0D\u9650\u6761\u6570\u3001\u4E0D\u9650\u9879\u76EE",
+    "perk.scanner": "\u5199\u5165\u524D\u9010\u6761\u6821\u9A8C\u5360\u4F4D\u7B26\u3001\u672F\u8BED\u548C\u957F\u5EA6\uFF0C\u4E0D\u7834\u574F\u539F\u6709\u683C\u5F0F",
+    "perk.batch": "7 \u79CD\u672C\u5730\u5316\u683C\u5F0F\u90FD\u80FD\u5199\u56DE\uFF0C\u5168\u90E8\u5728\u672C\u673A\u5B8C\u6210",
     "perk.platforms": "\u4E00\u6B21\u4E70\u65AD\u6C38\u4E45\u6709\u6548\uFF0C\u5728 Cursor\u3001Claude Code\u3001Codex\u3001VS Code\u3001Harness \u901A\u7528\uFF08\u4E0E\u5176\u4ED6\u4EA7\u54C1\u72EC\u7ACB\uFF09"
   },
   en: {
-    "feature.audit": "Multi-format i18n loader & 6 deterministic release gates (missing, orphan, placeholder, budget, glossary, stale)",
-    "featureName.audit": "6-Gate Release Audit",
-    "feature.scanner": "Static TSX / JSX / Vue / HTML hardcoded UI string scanner with semantic key suggestions",
-    "featureName.scanner": "Hardcoded Scanner",
-    "feature.batch": "<1,500-token glossary-locked batch prep and validated round-trip locale writeback",
-    "featureName.batch": "Glossary-Locked Sync",
-    "perk.audit": "7-format locale matrix & 6 release integrity gates",
-    "perk.scanner": "Hardcoded UI string scanner across TSX, Vue & HTML",
-    "perk.batch": "<1,500-token glossary-locked batching & safe writeback",
+    "feature.batch": "Write back any number of translations, each checked for placeholders, glossary and length first",
+    "featureName.batch": "Unlimited translation writeback",
+    "lockedReason.batch": "Free: unlimited checks and scans, and 20 translations written back per project. Writing more needs Pro.",
+    "perk.audit": "Any number of translations and projects",
+    "perk.scanner": "Placeholders, glossary and length checked before anything is written",
+    "perk.batch": "All 7 locale formats, written on your computer",
     "perk.platforms": "One-time purchase \xB7 Lifetime access across Cursor, Claude Code, Codex, VS Code & Harness"
   }
 };
-var FEATURES = ["audit", "scanner", "batch"];
+var FEATURES = ["batch"];
 var PERKS = ["perk.audit", "perk.scanner", "perk.batch", "perk.platforms"];
 function download(name, content) {
   const link = document.createElement("a");
@@ -4351,13 +4546,12 @@ async function mountAccount(info, appName, signal) {
     ...info.billingPeriod && { billingPeriod: info.billingPeriod },
     ...info.cardBillingPeriod && { cardBillingPeriod: info.cardBillingPeriod },
     ...info.subscriptionTrialDays !== void 0 && { subscriptionTrialDays: info.subscriptionTrialDays },
-    ...info.refundDays !== void 0 && { refundDays: info.refundDays },
-    freeUses: true
+    ...info.refundDays !== void 0 && { refundDays: info.refundDays }
   }, OWN_ACCOUNT_TEXT);
   const ui = createAccountUi({ strings, locale: info.locale, features: FEATURES, cardAmountCents: info.cardAmountCents });
   const removeMarkup = mountAccountMarkup($2("#account-slot"), PERKS);
   ui.applyI18n(document);
-  const pro = await createPro(host, ui, showToast, { signal });
+  const pro = await createPro(host, ui, showToast, { signal, autoOpen: false });
   mountMoreTools(host, { locale: info.locale, signal });
   signal.addEventListener("abort", () => {
     host.close();
@@ -4393,8 +4587,18 @@ async function mountPage() {
   let source;
   const uploads = /* @__PURE__ */ new Map();
   const pendingEdits = /* @__PURE__ */ new Map();
+  const showFreePlan = (plan) => {
+    const line = $2("#free-plan");
+    line.hidden = !plan || !account || account.pro.isPro();
+    if (line.hidden || !plan) return;
+    const price = account.mode === "purchase" ? t("price", { price: locale === "zh" ? info.account.priceZh : info.account.priceEn }) : "";
+    line.textContent = t(plan.left ? "freeLeft" : "freeNone", { ...plan, price });
+  };
+  account?.pro.onChange(() => {
+    if (account.pro.isPro()) showFreePlan(void 0);
+  });
   let lastError = "";
-  const postJson = async (path, payload, feature = "audit") => {
+  const postJson = async (path, payload) => {
     const res = await fetch(path, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -4403,8 +4607,10 @@ async function mountPage() {
     const data = await res.json().catch(() => ({}));
     if (res.status === 402) {
       lastError = "";
-      account?.pro.openUpgrade(feature);
-      $2("#status-line").textContent = t("needPro");
+      const { limit = 0, left = 0, asked = 0 } = data;
+      account?.pro.openUpgrade("batch");
+      $2("#status-line").textContent = t(left ? "needFewer" : "needPro", { limit, left, asked });
+      showFreePlan({ limit, left });
       return void 0;
     }
     if (!res.ok) {
@@ -4643,6 +4849,7 @@ async function mountPage() {
     currentBundle = void 0;
     currentReport = void 0;
     source = void 0;
+    showFreePlan(void 0);
     clearDemoNote($2("#demo-note"));
     for (const id of ["#score-badge", "#heatmap-section", "#gates-section", "#matrix-section", "#batch-box"]) $2(id).hidden = true;
     $2("#batch-output").value = "";
@@ -4672,12 +4879,12 @@ async function mountPage() {
   };
   const showAudit = (from, res) => {
     source = from;
+    showFreePlan(res.freePlan);
     $2("#btn-apply").textContent = t(from.kind === "files" ? "applyDownloadBtn" : "applyBtn");
     renderAudit(res.bundle, res.report);
     status(t("auditStatus", { keys: res.report.totalKeys, locales: res.report.localeCount, score: res.report.score, base: res.report.baseLocale }));
   };
   const runAudit = async (from = typedSource()) => {
-    if (account && !account.pro.allow("audit")) return;
     if (!from) return status(t("needInput"));
     const rules = readRules();
     if (!rules) return;
@@ -4717,13 +4924,12 @@ async function mountPage() {
     status(t("idleHint"));
   };
   const runScan = async (from = typedSource()) => {
-    if (account && !account.pro.allow("scanner")) return;
     const dir = wsInput.value.trim();
     if (from?.kind !== "demo" && !dir) {
       $2("#hardcoded-section").hidden = true;
       return status(t("scanNeedsWorkspace"));
     }
-    const res = await postJson("/api/scan-hardcoded", from?.kind === "demo" ? { files: DEMO_BUNDLE.sourceFiles } : { workspaceDir: dir }, "scanner");
+    const res = await postJson("/api/scan-hardcoded", from?.kind === "demo" ? { files: DEMO_BUNDLE.sourceFiles } : { workspaceDir: dir });
     if (!res) {
       $2("#hardcoded-section").hidden = true;
       return;
@@ -4742,7 +4948,8 @@ async function mountPage() {
     showDemoNote($2("#demo-note"), {
       locale,
       mode: account?.mode,
-      onUpgrade: () => account?.pro.openUpgrade("audit")
+      text: { hint: t("demoHint") },
+      onUpgrade: () => account?.pro.openUpgrade("batch")
     });
     const scan = await postJson("/api/scan-hardcoded", { demo: "sample" });
     $2("#hardcoded-section").hidden = !scan;
@@ -4753,7 +4960,7 @@ async function mountPage() {
     activeGate = "ALL";
     uploads.clear();
     renderFileList();
-    if (account && !account.pro.isPro()) return runBuiltInDemo();
+    if (account && !account.pro.isPaidPro()) return runBuiltInDemo();
     await runAudit({ kind: "demo" });
     await runScan({ kind: "demo" });
     if (currentReport) status(t("demoLoaded"));
@@ -4772,12 +4979,11 @@ async function mountPage() {
     showToast(t(copied ? "batchCopied" : "copyFailed"));
   };
   const onCopyAgentBrief = async () => {
-    if (account && !account.pro.allow("batch")) return;
     const from = source ?? typedSource();
     if (!from) return status(t("needInput"));
     const rules = readRules();
     if (!rules) return;
-    const res = await postJson("/api/prepare-batch", { ...inputFor(from), ...rules }, "batch");
+    const res = await postJson("/api/prepare-batch", { ...inputFor(from), ...rules });
     if (!res) return;
     chunks = res.chunks;
     $2("#batch-box").hidden = false;
@@ -4798,7 +5004,6 @@ async function mountPage() {
     if (first) await copyChunk();
   };
   const onApply = async () => {
-    if (account && !account.pro.allow("audit")) return;
     const from = source;
     const translations = [...pendingEdits.entries()].map(([id, value]) => {
       const idx = id.indexOf("::");

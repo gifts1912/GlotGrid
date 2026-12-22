@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.12 (2026-12-22)
+
+- Audits, scans and translation batches are free, without a usage limit. Writing back is free for 20 translations per project, counted per key and language; more need Pro. A writeback over the limit changes no file and says how many are left.
+- The page no longer opens the purchase dialog by itself: it appears only when a writeback needs Pro.
+- The upgrade window says what is free and what the step needs.
+- The payment window can switch between WeChat Pay and a bank card.
+
 ## 0.1.11 (2026-12-21)
 
 - Recommendations: the panel offers other Yunfan tools at the same three moments as every Yunfan plugin: right after a task finishes, after a result has been on screen for a few seconds, and in the account panel's "More tools" list. One card at a time, dismissable with one click, never while you are typing or while a problem needs your attention.
