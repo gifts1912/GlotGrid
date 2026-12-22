@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.13 (2026-12-22)
+
+- Fixed: the link that switches the payment window between WeChat Pay and a bank card did nothing.
+- Easier to read: stronger contrast for the example strip and the payment status, and the price note always matches the amount charged.
+
 ## 0.1.12 (2026-12-22)
 
 - Audits, scans and translation batches are free, without a usage limit. Writing back is free for 20 translations per project, counted per key and language; more need Pro. A writeback over the limit changes no file and says how many are left.
