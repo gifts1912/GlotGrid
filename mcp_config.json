@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "glotgrid-mcp@0.1.15",
+        "glotgrid-mcp@0.1.16",
         "mcp"
       ]
     }
