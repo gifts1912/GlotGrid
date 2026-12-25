@@ -8,3 +8,5 @@ Local-first i18n ally matrix, hardcoded UI string scanner & 6-gate locale sync f
 - Audits, hardcoded-string scans and translation batches are free, without sign-in and without a usage limit. Writing translations back is free for 20 per project (counted per key and language; rewriting one is free). Writing back more than 20 translations per project needs Pro. Pro is ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
 
 Homepage: https://zhiyuanv.com/glotgrid.html
+
+To open it without a file, click “+” in the right sidebar and pick the **GlotGrid** card.
