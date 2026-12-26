@@ -25,5 +25,5 @@
 ## Privacy & Pricing
 
 - 100% local processing; source files and locale bundles never leave your machine.
-- Audits, hardcoded-string scans and translation batches are free, without sign-in and without a usage limit. Writing translations back is free for 20 per project (counted per key and language; rewriting one is free). Writing back more than 20 translations per project needs Pro. Pro is a one-time purchase: ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), both with a 7-day full refund.
+- Audits, hardcoded-string scans and translation batches are free, without sign-in and without a usage limit. Writing translations back is free for 20 per project (counted per key and language; rewriting one is free). Writing back more than 20 translations per project needs Pro. Pro is a one-time purchase: ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), both.
 - Homepage: https://zhiyuanv.com/glotgrid.html · Privacy: https://zhiyuanv.com/software.html#glotgrid-privacy
