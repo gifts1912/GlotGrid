@@ -296,6 +296,8 @@ body {
 .matrix-table td.matrix-key { white-space: nowrap; }
 .matrix-table td:nth-child(2) { min-width: 130px; }
 
+[tabindex="0"]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
 /*
  * Account button, account panel, upgrade dialog, email sign-in form and payment view.
  * Copied from Inkmap's style.css. The page must define these variables (light and, under :root.dark, dark):
