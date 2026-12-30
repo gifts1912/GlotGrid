@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.25 - 2026-12-30
+
+- Record a referred installation on first panel use without requiring an additional task or menu click.
+
 ## 0.1.24 - 2026-12-30
 
 - Clear demo results when switching to a real project and keep first use focused on the main action.
