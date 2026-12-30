@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.23 (2026-12-30)
+
+- Show the product catalog once in the paid account panel. Keep the product website available before purchase and refresh the offer when the purchase dialog opens.
+
 ## 0.1.22 (2026-12-29)
 
 - Flag individual translations that exceed the token budget and reserve space for the final batch count.
