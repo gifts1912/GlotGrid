@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.24 - 2026-12-30
+
+- Clear demo results when switching to a real project and keep first use focused on the main action.
+
 ## 0.1.23 (2026-12-30)
 
 - Show the product catalog once in the paid account panel. Keep the product website available before purchase and refresh the offer when the purchase dialog opens.

@@ -196,6 +196,7 @@ var GENERATED_PRODUCTS = [
   { id: "batchdoc", name: "BatchDoc", homeDir: ".batchdoc" },
   { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
   { id: "briefcheck", name: "BriefCheck", homeDir: ".briefcheck" },
+  { id: "citefolio", name: "CiteFolio", homeDir: ".citefolio" },
   { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
   { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
   { id: "collectcheck", name: "CollectCheck", homeDir: ".collectcheck" },
@@ -233,6 +234,7 @@ var GENERATED_PRODUCTS = [
   { id: "planvas", name: "Planvas", homeDir: ".planvas" },
   { id: "playpeek", name: "PlayPeek", homeDir: ".playpeek" },
   { id: "postguard", name: "PostGuard", homeDir: ".postguard" },
+  { id: "promptwake", name: "PromptWake", homeDir: ".promptwake" },
   { id: "proofstage", name: "ProofStage", homeDir: ".proofstage" },
   { id: "redmast", name: "RedMast", homeDir: ".redmast" },
   { id: "researchmap", name: "ResearchMap", homeDir: ".researchmap" },
@@ -1985,7 +1987,9 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
     view.inert = false;
     view.removeAttribute("aria-hidden");
   }
+  let formGeneration = 0;
   function dropForm() {
+    formGeneration++;
     delete view.dataset.alive;
     removeForm?.();
     removeForm = void 0;
@@ -1998,9 +2002,9 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
       return;
     }
     cardStep = "loading";
-    const id = session;
+    const id = formGeneration;
     removeForm = mountCardForm(cardForm, url, t("cardPayTitle"), (event) => {
-      if (id !== session)
+      if (id !== formGeneration || cardStep === "paid")
         return;
       if (event.type === "loading") {
         view.dataset.alive = "true";
@@ -2012,14 +2016,17 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
         return;
       }
       if (event.type === "expired") {
+        const expire = parked ? onParkedExpired : void 0;
         const wasParked = parked;
         close();
         if (wasParked)
-          onParkedExpired?.();
+          expire?.();
         else
           startBuy?.();
         return;
       }
+      if (cardStep === "bank" && event.type !== "paid" && event.type !== "bank")
+        return;
       if (event.type === "bank" && parked)
         return;
       if (event.type === "bank") {
@@ -2304,8 +2311,10 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
     }
   });
   cardBtn.addEventListener("click", () => {
-    if (current?.mode === "card")
+    if (current?.mode === "card") {
+      track?.(cardStep === "bank" ? "card_bank_retry" : "card_external_open");
       openCardUrl(cardStep === "bank" ? bankUrl : current.url);
+    }
   });
   switchBtn?.addEventListener("click", async () => {
     if (refreshing || !current)
@@ -2334,8 +2343,10 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
         current = { mode: "card", url: res.url, amountCents: ui.cardAmountCents };
         pressedAt = canEmbedCardForm(res.url) ? Date.now() : 0;
         showCardForm(res.url);
-        if (cardStep === "browser")
+        if (cardStep === "browser") {
+          track?.("card_external_open");
           openCardUrl(res.url);
+        }
         track?.("pay_switch_card");
       } else if (res.status === "needsPhone") {
         close();
@@ -2359,7 +2370,7 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
   return {
     open(slot, button, data) {
       if (parked && data.mode === "card" && current?.mode === "card" && current.url === data.url && view.parentElement === slot) {
-        const silent = !view.dataset.alive;
+        const silent = !view.dataset.alive && cardStep !== "ready";
         unpark();
         onParkedExpired = void 0;
         trigger = button;
@@ -2377,12 +2388,16 @@ function createWechatPay(ui, orderPro, checkLicense, getAccount, onPaid, openCar
       session++;
       trigger = button;
       current = data;
+      if (data.mode === "qr" && ui.cardAmountCents === 0 && ui.hasDomesticWechat?.())
+        payLocale = "zh";
       slot.append(view);
       if (data.mode === "card") {
         pressedAt = canEmbedCardForm(data.url) ? Date.now() : 0;
         showCardForm(data.url);
-        if (cardStep === "browser")
+        if (cardStep === "browser") {
+          track?.("card_external_open");
           openCardUrl(data.url);
+        }
       }
       refreshLanguage();
       scheduleTimers();
@@ -2523,7 +2538,22 @@ async function createPro(host, ui, showToast2, options = {}) {
   const assure = document.createElement("p");
   const moreFeatures = document.createElement("button");
   let applePrice = ui.applePrice?.[locale()] ?? "";
+  const syncPurchase = document.createElement("button");
+  syncPurchase.id = "account-sync-purchase";
+  syncPurchase.type = "button";
+  syncPurchase.className = "account-menu-item";
+  syncPurchase.hidden = true;
+  if (canSignIn && canBuy && !isApple && host.phoneSignIn)
+    signIn.after(syncPurchase);
+  listen(syncPurchase, "click", () => {
+    if (syncPurchase.hidden || busy || signedIn() || phoneSignIn?.isVerifying())
+      return;
+    host.track?.("web_sync_click");
+    void checkout("restore", accountMsg);
+  });
+  cleanups.push(() => syncPurchase.remove());
   const actions = [
+    syncPurchase,
     accountBuy,
     ...accountBindEmail ? [accountBindEmail] : [],
     signIn,
@@ -2911,11 +2941,6 @@ async function createPro(host, ui, showToast2, options = {}) {
   }
   async function orderOrPrepared() {
     await preparing;
-    if (prepared && Date.now() - prepared.at < PREPARED_MS) {
-      void host.orderPro().catch(() => {
-      });
-      return prepared.result;
-    }
     prepared = void 0;
     return host.orderPro();
   }
@@ -3304,6 +3329,8 @@ async function createPro(host, ui, showToast2, options = {}) {
     for (const button of [signIn, upgradeSignIn])
       button.textContent = t(signInKey);
     signIn.hidden = !canSignIn || signedIn();
+    syncPurchase.textContent = t("webPaymentSync");
+    syncPurchase.hidden = signIn.hidden || !syncPurchase.isConnected || state.pro;
     switchAccount.hidden = !canSignIn || !signedIn();
     accountActions.hidden = !canSignIn || !signedIn();
     if (cancelRenewalBtn) {
@@ -5419,7 +5446,7 @@ async function mountPage() {
   const wsInput = $2("#workspace-input");
   if (info.workspaceDir) wsInput.value = info.workspaceDir;
   const account = info.account ? await mountAccount(info.account, info.name, stop.signal) : void 0;
-  const moments = account && createPromoMoments(account.host, { signal: stop.signal, slot: $2("#promo-slot"), form: account.form, labels: promoLabels(locale) });
+  const moments = account && createPromoMoments(account.host, { welcome: false, signal: stop.signal, slot: $2("#promo-slot"), form: account.form, labels: promoLabels(locale) });
   let promoResults = 0;
   let currentBundle;
   let currentReport;
@@ -5728,6 +5755,9 @@ async function mountPage() {
     if (!from) return status(t("needInput"));
     const rules = readRules();
     if (!rules) return;
+    if (from.kind !== "demo" && (source?.kind !== "workspace" || from.kind !== "workspace" || from.dir !== source.dir)) {
+      $2("#hardcoded-section").hidden = true;
+    }
     const res = await postJson("/api/audit", { ...inputFor(from), ...rules });
     pendingEdits.clear();
     if (!res) return clearAudit();
